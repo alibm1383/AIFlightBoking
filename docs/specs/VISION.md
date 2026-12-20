@@ -1,47 +1,35 @@
-# Vision — AI-enabled Flight Booking
+# Product vision — AI Flight Booking
 
-**Status:** Proposed revision; replaces the legacy vision for the AI-enabled release.
+**Status:** AI-enabled target vision over the currently implemented booking platform. See [the root README](../../README.md) for executable setup and the implementation snapshot.
 
-## Problem and opportunity
+## Problem and intended solution
 
-Conventional flight search requires users to manually specify many filters and then compare options. Persian-language requests often express both mandatory constraints (route/date/price ceiling) and soft preferences (morning departure, low price priority). The system should turn these requests into validated search parameters and present relevant existing flights in a useful order, while preserving the conventional booking flow.
+Travelers can search and reserve flights through the existing Persian RTL web application, but must fill structured fields and manually compare options. The next phase adds optional Persian free-text search and a learned preference-aware ranking layer while retaining the existing conventional flow. Generated model text must never invent flight inventory, availability, prices or a completed reservation.
 
-## Product vision
+## Current foundation (implemented)
 
-A responsive web application where passengers search, compare, reserve, and obtain electronic airline tickets, optionally by describing a trip in natural Persian. A locally deployed language model extracts intent; a separately trained ranking model orders valid flights by preference fit. No AI component invents inventory or confirms transactions.
+- Vue 3 + TypeScript + Vite + Pinia, responsive Persian/RTL UI; airport selection and Persian calendar.
+- FastAPI identity service for registration, phone/password login, account/profile management and administrator user/airline management; newly registered airline accounts require approval.
+- ASP.NET Core 9 flight service for flight/city/airport operations, searches and booking records; PostgreSQL shared with identity.
+- Booking submission with passenger records, remaining-seat changes and PNR; booking history and printable ticket views.
+- **No bank/payment-gateway integration.** Some settings/traveler/account features are UI previews only. No AI search/ranking is deployed.
 
-## Actors
+## Intended new capabilities (not implemented)
 
-- **Passenger:** registers/logs in, searches conventionally or in Persian, compares ranked flights, books, makes simulated payment, views ticket/history.
-- **Airline representative:** manages permitted flights, prices, capacity and passenger lists.
-- **Administrator:** manages users/roles, airline organizations, cities/airports, and oversees the platform.
-- **Payment gateway/simulator:** confirms a transaction through the conventional booking path.
+1. Local LLM converts a Persian request into validated structured constraints and preferences; no hosted inference API.
+2. The flight backend queries its authoritative database and enforces mandatory route/date/availability/price constraints.
+3. A separately trained, locally executed flight ranker (provisional LightGBM/LambdaRank) sorts only eligible candidates.
+4. The UI presents ranks and preserves the existing explicit user-driven booking flow. Failure of AI must leave conventional search accessible.
+5. The team evaluates extraction and ranking against reproducible non-AI baselines; model training-data details remain deferred.
 
-## In scope
+## Actors and boundaries
 
-- Authentication, role-based access, flight administration/search, booking and capacity updates, simulated payment and electronic ticketing.
-- Conventional structured search remains available independently of AI.
-- Persian free-text-to-validated-intent conversion using **locally operated inference**.
-- Hard-constraint filtering against actual flight inventory before learned ranking.
-- Independently trained flight-ranking model; presentation of ranked flight candidates.
-- AI extraction and ranking evaluation, including comparison against non-ML baselines.
-- API-based modular integration with existing .NET backend and Vue frontend.
+**Passenger:** register, log in, search with fields or optional Persian text, compare real flights, submit booking, view history/ticket. **Airline representative:** manage permitted flight operations and review passengers. **Administrator:** approve airlines and manage users, locations and system operations. **Local inference runtime:** internal machine boundary, **not** a public actor or a source of business truth. A bank payment processor is **not part of the current application** and should not be portrayed as integrated.
 
-## Out of scope / optional
+## Delivery strategy
 
-- No external LLM inference API calls; no dependency on a third-party hosted LLM.
-- No autonomous ticket purchase, price fabrication, or guaranteed suitability claims.
-- Multi-turn request refinement, explanations of rankings, SMS, and public production hosting remain optional enhancements.
-- Training dataset selection and construction are postponed as a separate workstream.
+Preserve the deployed logical split (FastAPI identity + ASP.NET Core flights + shared PostgreSQL + Vue frontend). Organize AI behavior as separately testable modules/adapters behind internal API boundaries; **modular API-based** does not imply a mandatory microservice rewrite. New operational services/sidecars are optional deployment choices.
 
-## Success indicators
+## Success indicators and scope
 
-- Valid Persian requests produce correctly typed and validated search parameters.
-- Only inventory-backed flights satisfying hard filters appear in AI results.
-- Ranking evaluation reports Top-1, Hit Rate@K and NDCG@5 alongside price-only and weighted-score baselines.
-- Standard booking remains functional when the AI component is unavailable.
-- Search and AI latency are reported separately; the legacy <2-second standard-search target is **not assumed** to apply to local-LLM end-to-end search without measurement.
-
-## Prioritization
-
-**Must:** legacy core booking capabilities; conventional search; Persian extraction; hard-filter validation; learned ranking; evaluation; local inference. **Should:** graceful AI fallback, logging/monitoring with data minimization. **Could:** conversational refinement, ranking explanations, SMS, public deployment.
+Target: valid extracted intents; zero forbidden flights in ranked results; Top-1, Hit Rate@K and NDCG@5 comparison with price and weighted-score baselines; unaffected conventional search when AI is offline. Existing sub-two-second conventional-search ambition is not a measured SLA or a blanket AI inference guarantee. Multi-turn chat, explanations, live payment integration, SMS and public hosting are not required for the initial AI work unless explicitly reprioritized.

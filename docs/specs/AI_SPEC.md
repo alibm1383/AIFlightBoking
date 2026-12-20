@@ -1,51 +1,34 @@
-# AI specification — local Persian intent + personalized flight ranking
+# AI specification — local Persian understanding and learned flight ranking
 
-**Status:** Target behavior. Dataset preparation/training-source decisions deferred at team request. No externally hosted inference API.
+**Status:** proposed AI functionality, **not implemented in the repository**. Dataset selection/training preprocessing are deferred.
 
-## Component A: Natural-language understanding
+## Local Persian intent extractor
 
-**Input:** user-supplied Persian travel request plus explicit locale/timezone context, within a bounded input length. **Output:** structured, validated JSON separating **hard constraints**, **soft preferences** and **unresolved ambiguities**.
+Input: Persian travel text, explicit timezone/reference date and only necessary public context. Output: validated canonical JSON separating hard criteria from optional priorities; unknown/ambiguous fields remain unresolved. No hosted LLM API; an Ollama-like **local** inference endpoint is an allowed internal implementation choice, not a committed runtime.
 
-Extract applicable route, date, traveler count, budget maximum if explicitly mandatory, preferred time window, airline and other supported fields. Explicit user priorities should affect preferences rather than being mistaken for strict filters. If data is absent or ambiguous, mark it unknown and request clarification where required; never fabricate dates, budgets or airports.
+Canonical inventory identifiers must be resolved from actual airport/city catalogs. Preserve IRR in search contracts; convert Persian **toman** expressions explicitly when intended. UI uses Persian calendar, while API uses Gregorian dates; relative weekdays must be resolved using the specified reference instant and `Asia/Tehran`. User preference for inexpensive or early flights must not become a mandatory limit unless expressed rigidly.
 
-- Use a locally hosted language model (runtime/model chosen later), without cloud inference.
-- Deterministic parsing + schema validation follows generation; a successful model HTTP response is not proof of correct extracted data.
-- Local runtime API is an internal integration mechanism, not a third-party provider.
-- Maintain a Persian evaluation set with reference intents. Compare with a rule-based extractor via per-field Precision/Recall/F1 and request-level Exact Match; document the handling of optional/unmentioned fields.
+## Local learned ranker
 
-## Component B: Learned flight ranking
+Approach: provisional **LightGBM Ranker / LambdaRank**, grouped by search request; training dataset is not fixed. Use available attributes: route/airline IDs, departure/arrival time, price, capacity/available seats and derived duration. **Stops, cabin class and amenities are not available in the existing `FlightDto`**, so cannot be assumed in the first version without real model/API changes. Candidate IDs remain authoritative, score output must be finite and exhaustive for each supplied candidate, and ties must sort deterministically.
 
-**Input:** a validated intent and an already-filtered set of real flight candidates. **Output:** one finite score per eligible candidate, preserving flight IDs. **Approach:** LightGBM Ranker with LambdaRank as the provisional algorithm. Ranking is done by request/group, never by global flight score independent of intent.
+### Eligibility before ranking
 
-Feature engineering may include normalized price/budget ratio, departure-time preference distance, trip duration, stops and user-stated criterion priorities **only when underlying data exists**. For the existing flight DTO, route/date, departure/arrival, price, airline and available seats are supported inputs; stops and amenities are not guaranteed and need schema extension. Store feature schema + model version with artifact.
+1. Resolve mandatory route and travel date to actual IDs/time boundaries.
+2. Apply hard price/airline criteria only when explicitly required and supported.
+3. Enforce `availableSeats >= passengerCount` in the AI path; **current `FlightRepository.SearchAsync` does not do this**.
+4. Retrieve all eligible candidates or document an explicit candidate cap; current `GET /api/Flights` is paginated up to 100 per request and sorts before returning.
+5. If none remain, show no valid flights. Never relax constraints behind the user's back.
 
-**Hard constraints are mandatory:** route, date, seat availability and any explicitly rigid ceilings/requirements are applied before scoring. A soft preference such as “cheaper is better” is not treated as an absolute budget ceiling. Revalidate flight metadata before booking.
+Ranker is advisory: prices and seats are rechecked in booking; ranker never books a flight or invents records.
 
-## Provisional training plan (not a dataset commitment)
+## Offline evaluation (future)
 
-- Explore suitable ranking data (AirDialogue was an initial candidate). Dataset availability, usable labels and mapping to actual flight inventory remain open.
-- If using recorded selected flight as positive and other displayed flights as negative, acknowledge implicit-feedback/position biases; “not selected” does not always mean irrelevant.
-- Split by **request/group** to prevent candidates from the same search appearing in both train and test. A 70/15/15 train/validation/test plan was proposed; confirm after dataset inspection.
-- Evaluate on held-out requests using Top-1 Accuracy, Hit Rate@K and NDCG@5 (with documented K values and relevance interpretation).
-- Compare price-only sorting and a manually weighted score. Report dataset scope, coverage, model/version and error cases.
-- Do not commit to model performance claims or label semantics until an actual dataset has been examined.
+- **Persian extraction:** field-level Precision/Recall/F1 and request-level Exact Match versus a rule-based baseline; cover Persian digits, route aliases, relative dates, mandatory vs optional budgets and ambiguities.
+- **Ranking:** grouped held-out requests; Top-1 Accuracy, Hit Rate@K and NDCG@5 against price-only sorting and weighted score baseline. No performance numbers asserted.
+- **Integration:** zero hard-filter violations, no unknown IDs, no invented dates, fallback success, measured p50/p95 latencies, reproducibility logs.
+- **Data:** AirDialogue may be evaluated but no source/70–15–15 split/label treatment is currently binding. Selection-as-positive and unselected-as-negative can introduce bias; validate the eventual dataset before training.
 
-## Failure policy and invariants
+## Safety and fallback
 
-1. LLM-generated output cannot become a SQL query or a direct booking instruction.
-2. The ranker cannot add, mutate or select flights outside the authorized filtered candidate list.
-3. Invalid extraction means clarification or conventional search; invalid ranking means deterministic fallback with clearly recorded cause.
-4. If zero flights satisfy hard constraints, show zero valid results instead of relaxing filters automatically.
-5. A ranked result is a suggestion, not a reservation, price guarantee or automated payment.
-
-## Evaluation matrix
-
-| Capability | Measures | Comparisons |
-|---|---|---|
-| Persian extraction | per-field Precision/Recall/F1; full-request Exact Match; invalid/ambiguous response rate | rule-based extractor |
-| Ranking | Top-1 Accuracy; Hit Rate@K; NDCG@5; candidate-membership validity | lowest-price-first; weighted feature scoring |
-| Full search | hard-filter violation count; success/fallback rate; latency p50/p95; no-results handling | conventional structured search |
-
-## Decisions still pending
-
-Exact LLM/runtime, canonical field enumerations and city IDs, currency and relative-date normalization policy, ranking candidate cap, training source/labels, calibration/weights and deployment-specific latency targets. Treat them as explicit open decisions rather than hidden assumptions.
+Generated text never triggers SQL/payment/booking side effects. Keep model service private and restrict egress, timeouts, JSON parsing, schema values and input lengths. Invalid extraction requires clarification or conventional search; ranker failure uses documented deterministic sorting over the **already-filtered** candidates. Prompt/response logs should avoid storing personal text without need.

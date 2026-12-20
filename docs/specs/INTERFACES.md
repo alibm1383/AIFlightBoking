@@ -1,33 +1,56 @@
-# API and data contracts (proposed; not implemented)
+# API/data interfaces — implemented versus proposed
 
-**Status:** Illustrative **version 1 draft** for team discussion. Actual application routes/DTOs must be reconciled before coding. The initial proposed examples in the supplemental text were blank, so the shapes here are newly proposed, **not** copied from AirDialogue.
+> **Never treat example AI routes or JSON as currently deployed.** The current repository does not have AI search or ranking endpoints. See [`Front/context/integration.md`](../../Front/context/integration.md) and actual controllers for current contracts.
 
-## Public application API (proposal)
+## Current HTTP routing
 
-`POST /api/v1/ai/flight-search` accepts a JSON request with `queryText` (Persian, bounded length), optional `timezone` (e.g. `Asia/Tehran`), and optional structured overrides. Returns a typed search result; may return `clarification_required`. Conventional search routes remain unchanged.
+| Public browser path | Current backend | Implementation |
+|---|---|---|
+| `/auth/*`, `/profile/*`, `/static/*`, `/uploads/*` | FastAPI identity (`:8000`) | `backend/identity-service/app/main.py`, routers |
+| `/api/*`, `/images/*` | ASP.NET Core flight (`:5041`) | `backend/flight-service/FlightBooking.API/Controllers/` |
+| `/users/*` | FastAPI admin service | Router exists, but **not mapped by the current Vite proxy**; clients must address routing if used. |
+
+Development origin is `:5173`; requests are relative when `VITE_API_BASE_URL` is empty. The production reverse proxy must preserve the route mapping.
+
+## Existing flight/booking routes and DTOs
+
+- `GET /api/Flights`: query `SourceId`, `DestinationId`, `DepartureDate`, optional `AirlineId`, `FromTime`, `ToTime`, `MinPrice`, `MaxPrice`, `SortBy`, `PageNumber`, `PageSize` (maximum `100`). Response pages contain `items`, `totalCount`, `pageNumber`, `pageSize` after frontend response normalization. `Front/src/services/travel.ts` aggregates pages of 100.
+- `GET /api/Flights/{flightId}` / `GET /api/Flights/{flightId}/passengers`; `POST /api/Flights` creates a flight.
+- `GET /api/Cities`, `/api/Airports` and `/api/Airports/{id}` plus creation endpoints.
+- `POST /api/Bookings`: `{ "userId": 3, "flightId": 123, "passengers": [...] }`. Actual success is **201 with empty body**; do not assume returned booking ID, a payment or a bank receipt.
+- `GET /api/Bookings/{userId}` and `GET /api/Bookings/{bookingId}/passengers` provide persisted history/passenger data.
+- `FlightDto`: `id`, `airlineId`, `sourceId`, `destinationId`, `flightNumber`, `departureTime`, `arrivalTime`, `capacity`, `availableSeats`, `price`, optional `description`. Stop count, fare class and amenities are **not** in this contract.
+- `SearchFlightDto` does **not** accept passenger count; availability filtering must be added explicitly on the AI side.
+
+Current monetary units are **IRR** and UI Persian dates are converted to Gregorian API dates. Departure timestamps follow an intended Tehran-local to UTC flow; verify boundary/offset handling rather than trusting LLM output. Role IDs: admin `1`, airline `2`, customer `3`. Flight controller endpoints currently do not demonstrate role-enforcing authorization attributes.
+
+## Proposed AI public route — NOT IMPLEMENTED
+
+`POST /api/v1/ai/flight-search` is an illustrative new ASP.NET Core endpoint. Exact naming and error status codes require team approval.
 
 ```json
 {
-  "queryText": "جمعه از تهران به کیش، زیر چهار میلیون تومان، ترجیحاً صبح؛ قیمت مهم‌تر است",
-  "timezone": "Asia/Tehran"
+  "queryText": "جمعه از تهران به کیش، کمتر از چهار میلیون تومان، ترجیحاً صبح",
+  "timezone": "Asia/Tehran",
+  "referenceInstant": "2026-12-20T11:00:00Z"
 }
 ```
 
-Example successful response shape (fictional IDs/prices; no real availability implied):
+Example response structure (IDs fictional; values in **IRR**, no real availability implied):
 
 ```json
 {
   "status": "ok",
   "schemaVersion": "1.0-draft",
-  "filtersApplied": {"sourceId": 1, "destinationId": 2, "date": "2027-01-08", "maxPrice": 4000000},
-  "rankedFlights": [{"flightId": 123, "rank": 1, "score": 0.81}],
+  "hardConstraints": { "sourceId": 1, "destinationId": 2, "departureDate": "2026-12-25", "maxPriceIRR": 40000000, "passengerCount": 1 },
+  "rankedFlights": [{ "flightId": 123, "rank": 1, "score": 0.81 }],
   "modelVersion": "unassigned"
 }
 ```
 
-The sample date is arbitrary, not a resolution of the Persian word “Friday.” Resolve relative dates using an explicit request time and timezone. `price` needs a confirmed unit (IRR/toman) before activation.
+This date is only illustrative. The application must resolve “Friday” from a real reference instant and timezone and must confirm airport IDs rather than accept LLM guesses.
 
-## Internal normalized intent contract (proposal)
+## Proposed internal intent JSON — NOT IMPLEMENTED
 
 ```json
 {
@@ -37,8 +60,7 @@ The sample date is arbitrary, not a resolution of the Persian word “Friday.”
     "destinationId": null,
     "departureDate": null,
     "passengerCount": 1,
-    "maxPrice": null,
-    "currency": null
+    "maxPriceIRR": null
   },
   "preferences": {
     "departurePeriod": "morning",
@@ -50,44 +72,10 @@ The sample date is arbitrary, not a resolution of the Persian word “Friday.”
 }
 ```
 
-Null means unknown, **not** a wildcard granted by inference. Exact enums, missing-field behavior and allowed prioritization syntax require agreement. IDs should be resolved by trusted application mappings, not blindly accepted from the LLM. Monetary values must have explicit currency/scale; no automatic conversion without configured policy.
+`null` means unknown. Exact schema/enums and how omitted passenger count is handled are open decisions; `1` here is an illustrative default, not a proven extractor behavior.
 
-## Internal ranker adapter (proposal)
+## Proposed ranker adapter — NOT IMPLEMENTED
 
-```json
-{
-  "schemaVersion": "1.0-draft",
-  "requestId": "example-request",
-  "preferences": {"priorityOrder": ["price", "departureTime"]},
-  "candidates": [
-    {"flightId": 123, "price": 3500000, "departureTime": "2027-01-08T08:30:00+03:30", "arrivalTime": "2027-01-08T10:00:00+03:30", "availableSeats": 3, "airlineId": 4}
-  ]
-}
-```
+Input: a validated request/group ID, canonical preferences and **eligible** `FlightDto`-derived candidates. Output: one numeric score per **existing** candidate ID, no unknown IDs, no duplicates, no NaN/infinity; feature/schema version must match the model artifact. The ranker never mutates flight records.
 
-Response:
-
-```json
-{"schemaVersion": "1.0-draft", "modelVersion": "unassigned", "scores": [{"flightId": 123, "score": 0.81}]}
-```
-
-The scorer must return each candidate ID once, a finite numeric score, and **no extra IDs**. Validate that candidate fields are trustworthy, ordered consistently with the model's training feature schema and normalized to agreed currency/time conventions. Ranker output does not replace original flight records.
-
-## Error contract (proposal)
-
-- `clarification_required`: required route/date or conflicting constraints; include field names, not guessed values.
-- `validation_error`: malformed request or extracted values.
-- `ai_unavailable`: local inference unreachable/timed out; offer conventional search.
-- `no_matching_flights`: valid request with no candidates under hard constraints.
-
-An illustrative response:
-
-```json
-{"status": "clarification_required", "missingFields": ["departureDate"], "message": "تاریخ سفر را مشخص کنید."}
-```
-
-Never return stack traces, raw prompt contents or secrets. Include request correlation IDs in operational metadata, not necessarily public response bodies.
-
-## Mapping to checked application DTOs
-
-Current `SearchFlightDto`: `SourceId`, `DestinationId`, `AirlineId`, `DepartureDate`, `FromTime`, `ToTime`, `MinPrice`, `MaxPrice`, `SortBy`, `PageNumber`, `PageSize`. Current `FlightDto`: `Id`, `AirlineId`, `SourceId`, `DestinationId`, `FlightNumber`, `DepartureTime`, `ArrivalTime`, `Capacity`, `AvailableSeats`, `Price`, `Description`. The proposed intent `sourceId/destinationId` should map to real city/airport IDs via a deterministic resolution layer. Do **not** assume stops, amenities, explicit currency, class or passenger-count filtering currently exist in these DTOs.
+Failure states: `clarification_required`, `validation_error`, `no_matching_flights`, `ai_unavailable`. The implementation must provide explicit, localized UX and must not run a booking from AI output.

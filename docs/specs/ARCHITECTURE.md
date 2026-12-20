@@ -1,59 +1,62 @@
-# Architecture — modular API-based design
+# Architecture — actual baseline and proposed AI modules
 
-**Decision:** Modular application with explicit API contracts. This is **not** a requirement to deploy independent microservices. Existing code need not be rewritten into new services.
+**Architecture decision:** Retain the current **two-backend, modular API-based** architecture. Do not recast the whole solution as a single ASP.NET Core backend or require new microservices.
 
-## Logical layout
+## Current, verified logical topology
 
-```text
-Vue.js web client
-       |
-       | HTTPS/REST
-       v
-ASP.NET Core API (auth/RBAC, search orchestration, bookings, airlines, admin)
-       |                  |                       |
-       |                  | internal adapter      | internal adapter
-       v                  v                       v
-PostgreSQL          Local LLM runtime       Flight ranking module
-(authoritative      (Persian text -> JSON)   (features -> scored IDs)
-flight/booking)       [no external API]       [local trained artifact]
+```mermaid
+flowchart LR
+  Browser[Browser] --> Web[Vue 3 SPA / Vite :5173]
+  Web -->|/auth /profile /static /uploads| Identity[FastAPI identity :8000]
+  Web -->|/api /images| Travel[ASP.NET Core 9 flight :5041]
+  Identity --> DB[(Shared PostgreSQL)]
+  Travel --> DB
 ```
 
-A local LLM **can** be accessed through a private local HTTP API (e.g. a model server bound to loopback or a private container network). “No API access” means no **external hosted model API**, not “no internal APIs.” The ranking module can be embedded in the application or deployed on a private sidecar/worker; this is a later implementation choice.
+In development `Front/vite.config.ts` proxies requests so the browser uses the frontend origin. `npm run dev` starts only the frontend. Production static hosting must implement the same reverse-proxy rules. FastAPI's `/users` routes are admin-oriented but the current Vite proxy does **not** list `/users`; adding that routing (if needed by UI) requires explicit verification. `Front/src/services/http.ts` adds Bearer tokens, normalizes response casing and handles empty bodies; client route guards are not a security boundary.
 
-## Modules and responsibilities
+Code locations: `backend/identity-service/app/main.py`, its `core/modules/{auth,profile,users}/` directories, `backend/flight-service/FlightBooking.API/Controllers/`, `Application/`, `Domain/`, `Data/`, `Front/src/services/` and `Front/context/integration.md`.
 
-- **Web UI:** forms for conventional and natural-language search; render flight details; show clarification/errors; navigate to checkout.
-- **Application API/orchestrator:** authorization, request validation, calling local inference, canonical intent normalization, database search, strict filtering, ranking orchestration, response shaping and graceful fallback.
-- **Flight/inventory module:** authoritative catalog, pricing, schedule and seat availability; no model may override it.
-- **Booking/payment module:** transactional reservation, availability checks, payment simulator, ticket/history.
-- **LLM adapter:** local inference configuration, constrained output, JSON parsing, schema validation and bounded retry behavior; no model credentials to booking database or payment APIs.
-- **Ranker adapter:** deterministic feature transformation, model loading/versioning and score generation for **provided** candidates only.
-- **Evaluation tooling:** offline extraction tests, ranking benchmarks and reproducibility logs.
+## Proposed AI integration, without changing current ownership
 
-## Integration with existing code
+```mermaid
+flowchart TD
+  UI[Vue search UI] --> FlightAPI[ASP.NET Core flight/search API]
+  FlightAPI --> Search[Search orchestration module — proposed]
+  Search --> LLM[Local Persian LLM adapter/runtime — proposed]
+  Search --> Catalog[Flight query and hard filters]
+  Catalog --> DB[(Shared PostgreSQL)]
+  Catalog --> Rank[Local ranker adapter/model — proposed]
+  Rank --> Search
+  Search --> UI
+  UI --> Booking[Existing flight booking endpoint]
+  Booking --> DB
+  Identity[Existing FastAPI identity] --> DB
+  UI --> Identity
+```
 
-The checked repository includes `Backend_Asp.net/FlightBooking.API/Program.cs` with ASP.NET Core controllers, JWT authentication, PostgreSQL and service registration. `Application/Services/Implementations/FlightService.cs` delegates searches to a flight repository. `Domain/DTOs/SearchFlightDto.cs` currently expresses source/destination IDs, departure date and optional time/airline/price limits. `Domain/DTOs/FlightDto.cs` currently includes flight ID, route, departure/arrival, capacity, available seats and price. Add adapters and orchestration around these existing contracts instead of replacing existing search/booking. Additional flight features (such as stops or amenities) require actual data-model support before ranking can use them.
+Identity remains in **FastAPI**; AI search is proposed to be orchestrated near the **flight domain** to reuse inventory/search rules. A private internal HTTP model runtime is allowed; **no external LLM APIs**. A Python model worker or in-process ranking adapter are both possible; technology and deployment topology are not yet fixed.
 
-## End-to-end flow
+## Current data and API boundaries
 
-1. UI submits Persian request (or structured search, which skips the LLM).
-2. Backend authenticates as required, validates request limits and calls **local** extractor.
-3. Parse/validate canonical intent JSON. Missing/ambiguous required fields produce a clarification response.
-4. Resolve city/airport identifiers and timezone/date/currency normalization using controlled mappings.
-5. Query authoritative flights and apply mandatory filters (including capacity) before scoring.
-6. Build candidate feature vectors and ask the locally hosted ranker for numeric scores.
-7. Reject scores for unknown/duplicate IDs; sort validated candidates, return a stable result including flight IDs and scores if appropriate.
-8. User explicitly selects; booking service revalidates price/seats and handles checkout.
+- `SearchFlightDto`: `SourceId`, `DestinationId`, `AirlineId?`, `DepartureDate`, `FromTime?`, `ToTime?`, `MinPrice?`, `MaxPrice?`, `SortBy`, `PageNumber`, `PageSize`.
+- `FlightDto`: ID, airline/route IDs, flight number, departure/arrival, capacity, available seats, price, optional description. It does **not** guarantee stops, amenities or class.
+- `FlightRepository.SearchAsync` applies route/date and optional price/airline filters, orders and **paginates** before returning. It does not currently filter out sold-out flights. The AI path must filter availability and must not rank only an arbitrarily price-sorted first page.
+- `BookingService.AddBookingAsync` checks current seat count, decrements availability, persists booking/PNR and invokes an SMS sender. It does not verify payment and contains a TODO for unit-of-work; race-safe atomic inventory decrement and ownership checks are not evidenced by this method.
+- `BookingsController` and `FlightsController` currently have no `[Authorize]` attributes. `FlightBooking.API/Program.cs` contains `UseAuthorization()` but does not configure JWT authentication. This is a **security gap to address/verify**, not an existing protection to claim.
 
-## Trust, resilience and observability
+## Proposed AI flow
 
-- Generated text and JSON are **untrusted**: schema allowlists, lengths, dates, numeric ranges and IDs validated server-side.
-- Treat prompt injection as user input; never grant model tools or permission to issue SQL/booking/payment operations.
-- No LLM output may create flights or alter inventory. Ranker only rearranges allowed candidates.
-- Use internal-only networking for inference and block external model-provider egress where practicable.
-- Record correlation ID, stage durations, sanitized parse errors, model/schema versions, candidate counts and fallback flags; avoid raw personal text logging by default.
-- Fail safely: bounded timeouts, explicit errors and a deterministic search/sort fallback; ordinary booking works without AI.
+1. Frontend sends Persian text and request context to a **new, explicitly versioned** endpoint (not currently present).
+2. Server calls only a **local** model, parses JSON, checks bounds/types, and resolves city/airport names against known records.
+3. Required missing/ambiguous route or date yields clarification. Relative dates require a known reference instant and `Asia/Tehran` interpretation.
+4. Canonical filters query actual flights; check route, date, any hard price cap, and available seats for the requested passenger count.
+5. Build features from existing trustworthy fields, invoke the local ranker and reject unknown IDs/nonfinite scores.
+6. Return original flight records and stable ranks. Existing booking workflow remains explicit and must recheck price/availability on submission.
 
-## Deployment and boundaries
+## Nonfunctional and trust boundaries
 
-**Target:** local development and team-controlled infrastructure (e.g., Docker). Vue serves the UI, ASP.NET Core exposes the application API, PostgreSQL persists business records, and inference is local/private. Exact process/container count, model name, hardware allocation and SLA remain implementation choices. Version local model artifacts and contracts; do not commit large weights or credentials.
+- No external model-provider network calls. Do not give the LLM SQL tools, credentials or booking/payment access.
+- Treat every generated field as untrusted; enforce allowlists, local IDs, response size/timeouts and logging minimization.
+- Maintain separate identity and travel deployments, shared DB and API tests. Any security hardening or booking transaction change is a distinct implementation task.
+- Store local model/feature/schema versions; do not commit secrets or model weights. Existing endpoints remain operational when AI is absent.

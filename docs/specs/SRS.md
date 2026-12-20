@@ -1,62 +1,59 @@
-# Software Requirements Specification — AI-enabled Flight Booking
+# Software Requirements Specification — AI-enabled target
 
-**Status:** Proposed extension/revision of the legacy SRS. `FR` = functional, `NFR` = nonfunctional. Acceptance checks are proposed testable interpretations; implementation is not implied.
+**Status legend:** `CURRENT` = evidenced by source or root README, though not necessarily production-hardened; `TARGET` = new requirement; `GAP` = necessary hardening or behavior not evidenced as implemented. Do not read a target as a completed feature.
 
-## Users and dependencies
+## Baseline functional requirements
 
-Passenger, airline, admin, and the simulated payment mechanism remain as in the booking application. New internal components are the local Persian-language extractor and the flight ranker. Flight records and booking state originate from the application database, never from a generated answer.
-
-## Functional requirements
-
-| ID | Requirement | Acceptance evidence |
+| ID | Status | Requirement / current reality |
 |---|---|---|
-| FR-01 | Account registration/login and role-based permissions for passenger, airline and admin. | Role-sensitive route tests; unauthorized mutation denied. |
-| FR-02 | Airline staff can manage only authorized flight inventory, capacity and pricing. | Ownership/role tests. |
-| FR-03 | Passengers can search and filter actual flights using structured fields. | Query/response tests for route/date and available filters. |
-| FR-04 | Passengers can select, reserve and complete a simulated payment, receive electronic ticket details and view history. | Booking lifecycle and seat-count integration tests. |
-| FR-05 | The UI offers an optional Persian natural-language search input. | End-to-end valid Persian request scenario. |
-| FR-06 | The locally deployed LLM converts the request into a defined, versioned intent JSON contract; the backend validates types, allowed values and completeness. | Valid and malformed extraction contract tests. |
-| FR-07 | The system distinguishes mandatory constraints from preferences; ambiguous or missing required constraints must prompt clarification or explicit user input, not guessed bookings. | Ambiguity tests and constraint priority tests. |
-| FR-08 | Route/date, mandatory price caps, positive seat availability and other explicitly mandatory criteria filter candidates **before** ranking. | Assert excluded flights cannot return, regardless of model score. |
-| FR-09 | A trained model scores and sorts the eligible candidate flights using preference-aware features; output references existing flight IDs only. | Ranking and candidate-ID membership tests. |
-| FR-10 | The system displays candidate details and ordering, permits passenger selection, and rechecks price/capacity before reservation. | Integration tests and inventory-change race case. |
-| FR-11 | Evaluation records extraction Precision/Recall/F1/Exact Match and ranking Top-1/Hit Rate@K/NDCG@5 and compares against baselines. | Reproducible evaluation report. |
-| FR-12 | If local inference fails or times out, conventional search remains usable; failures do not bypass constraints. | Fault-injection tests. |
-| FR-13 | Airline/admin operations remain independent of model generation and ranking output. | Authorization and workflow regression suite. |
+| B-01 | CURRENT | FastAPI provides registration, phone/password login, profiles, and administrator user/airline management. New airlines begin inactive pending approval. |
+| B-02 | CURRENT | Vue supports structured airport/date search and fetches the ASP.NET Core paginated `/api/Flights` results; current frontend gathers pages of up to 100. |
+| B-03 | CURRENT | Flight API exposes city/airport catalogs, flight details and flight creation, booking creation and passenger/history retrieval. |
+| B-04 | CURRENT | Booking service creates a record/PNR, records passengers and decreases seats; frontend supplies history/printable ticket UI. **No bank gateway or verified payment stage.** |
+| B-05 | CURRENT | Roles `1` admin, `2` airline, `3` customer exist; frontend role-aware navigation and FastAPI admin controls exist. This does **not** prove flight API endpoint authorization. |
+| B-06 | CURRENT | Persian RTL responsive UI, shared PostgreSQL, Vite same-origin reverse proxy. |
+| B-07 | CURRENT | Basic browser/API/integration tests exist and are described in root README and `Front/context/integration.md`. |
+
+## AI and integration target requirements
+
+| ID | Status | Requirement | Acceptance idea |
+|---|---|---|---|
+| FR-01 | TARGET | Optional Persian natural-language flight query in Vue, with conventional search retained. | UI fallback tests. |
+| FR-02 | TARGET | **Local** LLM extracts a validated, versioned intent distinguishing hard constraints, soft preferences and missing information. No hosted model APIs. | Local-only egress + JSON contract tests. |
+| FR-03 | TARGET | Ambiguous required date/route or contradictory rigid criteria lead to clarification; never invent them. | Persian ambiguity scenarios. |
+| FR-04 | TARGET | Only canonical identifiers, supported fields and validated times/currency reach the flight search query. | Mapping and validation tests. |
+| FR-05 | TARGET | Filter by route, date, enough available seats for passenger count, and explicitly mandatory price/airline restrictions **before** ranking. | No forbidden result tests. |
+| FR-06 | TARGET | A locally executed learned ranker assigns scores to eligible existing flight IDs using available flight features and user preferences. | Membership, repeatability, score-validity tests. |
+| FR-07 | TARGET | Return ranked real flight details; the passenger must explicitly choose and book through the conventional endpoint. | End-to-end AI search → booking test. |
+| FR-08 | TARGET | AI extraction/ranking failure never disrupts normal structured search or loosens explicit constraints. | Fault injection. |
+| FR-09 | TARGET | Offline evaluation compares intent extraction with rules and ranking with price-only and weighted-score baselines. | Reproducible reports. |
+| FR-10 | GAP | Enforce server-side authentication/authorization and resource ownership for privileged flight/booking actions. Current flight controllers do not demonstrate this. | Unauthorized API mutation/access must be rejected. |
+| FR-11 | GAP | Booking must atomically revalidate inventory/price and avoid overselling under concurrent submissions; payment is NOT presumed. | Concurrent checkout test, exact seat counts. |
+| FR-12 | TARGET | AI candidate retrieval must cover the intended eligible set, not just a single paginated or pre-ranked page. | More-than-100-candidate test. |
 
 ## Nonfunctional requirements
 
-| ID | Requirement | Verification |
-|---|---|---|
-| NFR-01 | No network calls to externally hosted LLM or ranking inference services. The system may expose internal APIs on loopback/private Docker network. | Configuration and network-egress review. |
-| NFR-02 | User data and booking/payment secrets are not included in LLM prompts unless strictly needed; prompt/output logs are redacted. | Log inspection and privacy tests. |
-| NFR-03 | Model output must be validated as untrusted input and must not execute instructions, SQL, payment or booking operations. | Injection/malformed JSON tests. |
-| NFR-04 | AI component has bounded execution time, request size, concurrency and failure behavior. Specific SLA values require benchmarking on target hardware. | Load/failure testing with recorded p50/p95. |
-| NFR-05 | Preserve role-based access, HTTPS where deployed, secure secret management and standard application authorization. | Security regression tests. |
-| NFR-06 | Interfaces between booking modules and AI modules are independently testable and versioned. | Contract testing. |
-| NFR-07 | Responsive Vue experience on mobile/tablet/desktop, including no-AI fallback. | Browser/device checks. |
-| NFR-08 | Conventional flight search retains the original target of <2 seconds under a documented workload; AI search is benchmarked and reported independently pending an agreed target. | Performance test report. |
-| NFR-09 | Reproducible model artifact/version, feature/schema version and evaluation reports are retained. | Artifact metadata and test manifests. |
-| NFR-10 | The application remains usable for core search/booking without a running model. | Service-unavailability tests. |
+| ID | Requirement |
+|---|---|
+| NFR-01 | AI inference must operate only on local/team-controlled infrastructure; internal loopback/private-network APIs are allowed. |
+| NFR-02 | Validate all model output; do not let LLM text execute SQL, update inventory or initiate reservations. |
+| NFR-03 | Separate identity authorization from flight-domain orchestration; preserve existing FastAPI and ASP.NET Core ownership. |
+| NFR-04 | Keep frontend and flight/identity integration backwards compatible until new AI paths are adopted. |
+| NFR-05 | Preserve IRR amounts in core APIs and explicitly handle toman expressions; use canonical Gregorian API dates and verified Tehran/UTC conversion. |
+| NFR-06 | Bound inference duration/input size/concurrency and expose safe failure/clarification responses. AI latency target is TBD after benchmarks. |
+| NFR-07 | Protect accounts, prompts and credentials; use HTTPS in deployment and minimize sensitive logs. |
+| NFR-08 | Responsive Persian RTL UI, accessibility and conventional-search availability independent of AI. |
+| NFR-09 | Record model, feature and JSON schema versions for reproducible ranking results. |
+| NFR-10 | Legacy `<2 s` conventional-search performance goal requires an explicitly documented workload; it is **not** an established end-to-end LLM target. |
 
-## Primary scenarios
+## User scenarios
 
-### Persian search (success)
-1. Passenger submits a Persian flight query.
-2. Backend calls local extraction adapter and validates schema.
-3. Explicit hard constraints are resolved and candidate flights are retrieved from the authoritative store.
-4. Backend excludes violations and sends eligible flight features plus preference vector to the ranker.
-5. Result is sorted by rank score and returned with original IDs/values; passenger chooses and books through ordinary checkout.
+**Conventional:** user searches via current airport/date fields, chooses an actual flight, enters passengers and submits a booking; persisted PNR/history can be viewed. Do not claim a bank transaction took place.
 
-### Ambiguous request
-The intent adapter flags unresolved date/city/budget semantics; the UI requests the missing value before executing a query that depends on it. Relative dates must be anchored to a known timezone/current date and checked, not silently invented.
+**AI-assisted:** user writes a Persian request; the local model returns candidate constraints/preferences; server validates and resolves them; flight service retrieves real inventory and filters mandatory criteria; ranker orders candidates; user books explicitly using the existing flow.
 
-### Local model failure
-The backend produces a structured error or fallback to conventional filters; it does not invent an intent, silently relax mandatory constraints or confirm a booking.
+**Uncertain request:** server requests a required missing or conflicting field, without guessing.
 
-### Inventory changes
-Revalidate flight identity, availability and current price within the transaction/booking path; ranking does not reserve seats.
+**Unavailable AI:** user can continue with conventional forms without fabricated results.
 
-## Traceability
-
-Vision: Persian search → FR-05–07; personalized ordering → FR-08–11; local inference → NFR-01–04; modular architecture → NFR-06; continued booking → FR-01–04, FR-10, FR-13.
+**Concurrent availability:** proposed hardened booking path atomically ensures requested seats remain available; current code has only a non-atomic precheck/decrement to be reviewed.
