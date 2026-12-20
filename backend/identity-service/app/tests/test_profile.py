@@ -62,7 +62,7 @@ def test_get_my_information(client, db_session):
     user, _ = create_user_with_profile(db_session, role_id=3)
     app.dependency_overrides[security.get_current_user] = lambda: user
     
-    response = client.get("/profile/my-information")
+    response = client.get("/profile/me")
     
     assert response.status_code == 200
     data = response.json()

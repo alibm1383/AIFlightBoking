@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@font-face {
+  font-family: IRANSans;
+  src: url('/theme/fonts/IRANSansXFaNum-Medium.woff2') format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: IRANSans;
+  src: url('/theme/fonts/IRANSansXFaNum-DemiBold.woff') format('woff');
+  font-weight: 600 900;
+  font-display: swap;
+}
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --font-sans: IRANSans, Tahoma, Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: #fff;
+  --color-secondary: #e0eeff;
+  --color-secondary-foreground: #0353a4;
+  --color-muted: #f3f6fa;
+  --color-muted-foreground: #64748b;
+  --color-accent: #edf4fe;
+  --color-accent-foreground: #0353a4;
+  --color-destructive: #ce3728;
+  --color-destructive-foreground: #fff;
+  --color-border: #e2e8f0;
+  --color-input: #dce3ed;
+  --color-ring: #0466c8;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+:root {
+  --background: #f5f7fa;
+  --foreground: #14283f;
+  --card: #fff;
+  --primary: #0466c8;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  [data-slot='table-head'] {
+    text-align: right;
+  }
+  input[type='date'],
+  input[type='datetime-local'] {
+    min-width: 0;
+  }
+}
+@layer utilities {
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  .no-print,
+  header,
+  footer,
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-close'] {
+    display: none !important;
+  }
+  [data-slot='dialog-content'] {
+    position: static !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    transition: none !important;
+    animation: none !important;
+    inset: auto !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body:has([data-slot='dialog-content'] .print-ticket) #app {
+    display: none !important;
+  }
+  [data-slot='table-container'] {
+    overflow: visible !important;
+  }
+  .print-ticket {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

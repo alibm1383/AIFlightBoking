@@ -1,0 +1,2 @@
+-r ../../../backend/identity-service/requirements.txt
+pytest>=8,<10
