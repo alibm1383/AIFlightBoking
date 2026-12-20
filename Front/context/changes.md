@@ -1,58 +1,29 @@
-# گزارش تغییرات فرانت‌اند
+# Change log
 
-هر تغییر بعدی با تاریخ، شناسهٔ کار، نتیجهٔ قابل مشاهده، فایل‌های اصلی، روش و نتیجهٔ بررسی و محدودیت‌های باقی‌مانده در ابتدای این فایل ثبت شود. برای کار نیمه‌تمام، پیشرفت ثبت شود و چک‌لیست تیک نخورد.
+Record the task, resulting behavior, validation evidence, and relevant limits with each change.
 
-## ۲۰۲۶/۱۲/۲۰ — اتصال API واقعی بدون تغییر UI (API-001، THEME-012)
+## December 20, 2026 — Project documentation and naming (DOC-001)
 
-- مبنای قراردادها دو سرویس موجود در `backend/` شد؛ کامپوننت‌ها، ظاهر و قابلیت‌های جدید محصول تغییر نکردند.
-- `services/travel.ts` پاسخ `PagedResult` را مصرف و صفحات ۱۰۰تایی را به آرایهٔ مورد انتظار صفحات تبدیل می‌کند؛ لیست و مرتب‌سازی موجود حفظ شدند. سازگاری با پاسخ آرایه‌ای قبلی نیز باقی است.
-- فراخوانی عمومی ناموجود `/api/Airlines` حذف شد؛ نام جایگزین موجود بر اساس شناسه نمایش داده می‌شود. API مدیریتی کاربران وارد رابط عمومی نشد.
-- پروکسی `/images` به سرویس پرواز اضافه و مقصد پیش‌فرض آن به IPv4 صریح یکسان شد. نوع تصویر شهر/فرودگاه با DTO واقعی هماهنگ شد.
-- تست‌های کنترل‌شده پاسخ واقعی صفحه‌بندی و ثبت رزرو 201 خالی را بازتاب می‌دهند. runner جدید در `tests/integration/run.py` و `playwright.integration.config.ts` دیتابیس PostgreSQL، سرویس‌ها، فایل‌ها و فرانت مستقل ایجاد می‌کند. هیچ پاسخ API در تست واقعی mock نمی‌شود.
-- میزبان C# از کنترلرها، سرویس‌ها و Repositoryهای واقعی استفاده می‌کند؛ فقط `ISmsSender` غیرفعال و دیتابیس تست با `EnsureCreated` ایجاد می‌شود. برنامهٔ FastAPI از کد موجود بارگذاری می‌شود. داده، آپلودها و build artifactها در پایان پاک و پردازش‌ها متوقف می‌شوند.
-- در بک‌اند حساب، وابستگی لازم `argon2-cffi` به requirements اضافه و مسیر قدیمی تست پروفایل به `/profile/me` اصلاح شد؛ رفتار endpointها تغییر نکرد.
-- بررسی نهایی: **۴ سناریوی مرورگر با API واقعی موفق** در ۲۶٫۲ ثانیه؛ **۳۴ تست بک‌اند حساب موفق**؛ **۸ تست مرورگر کنترل‌شده موفق**؛ build شامل TypeScript موفق. جست‌وجوی ۱۰۵ پرواز در دو صفحه، ثبت و بازیابی رزرو و مسافران، کاهش ظرفیت ۱۸۰ به ۱۷۹، رسید تاریخچه، پروفایل و آواتار، تغییر رمز، خطاهای 401/422، نقش‌ها، شهر/فرودگاه/تصویر و ثبت پرواز بررسی شدند.
-- اجرای واقعی این محیط: `DOTNET_COMMAND=/tmp/aiflight-dotnet/dotnet PYTHON_COMMAND=/tmp/aiflight-integration-venv/bin/python PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome npm run test:integration` از داخل Front. log اصلی `/tmp/aiflight-integration-result.log` و log سرویس‌ها در `/tmp/aiflight-integration-e8bz649c` هستند؛ راهنمای پیش‌نیازها و اجرای مجدد در `integration.md` آمده است.
-- محدودیت بررسی: production startup، migrationهای دیتابیس و ارسال واقعی پیامک پوشش داده نشده‌اند. تاریخ رزرو در DTO فعلی وجود ندارد و مقداری برای آن اختراع نشده است. بررسی سراسری `format:check` یک ایراد قالب‌بندی در `src/pages/flight-detail/components/TravelTerms.vue` دارد؛ این فایل خارج از تغییرات این کار است و برای حفظ UI/تغییرات کاربر دست‌نخورده ماند.
+- Added an English repository README covering structure, installation, configuration, API contracts, testing, deployment notes, troubleshooting, and screenshots of actual source excerpts.
+- Rewrote the frontend README and active context documents around the current application structure and contracts.
+- Unified project branding, page metadata, static asset paths, fixture names, and explanatory interface text. Routes, API contracts, and booking capabilities are preserved.
+- Added an identity configuration example and ignore rules for local environment files, dependencies, caches, and build output.
+- Validation: the production build and all 8 browser regression tests passed (32.7 seconds). Relative documentation links/images resolve; all three source screenshots were inspected. The manual preview was refreshed after moving static assets, and its product mark and banner load without request failures. The full formatting check continues to flag only the pre-existing `TravelTerms.vue` formatting issue; that unrelated component was preserved.
 
-## ۲۰۲۶/۱۲/۱۶ — انتقال Theme به Vue 3 (THEME-001 تا THEME-011)
+## December 20, 2026 — Real API integration (API-001, UI-012)
 
-- صفحات و جریان‌های اجرایی `Theme/geotrip` به Vue 3 و TypeScript منتقل شدند؛ فایل‌های منبع Theme و راهنمای ریشه تغییر نکردند. همهٔ تغییرات این مرحله در Front هستند.
-- هر صفحه داخل پوشهٔ خودش با اجزا و مودال‌ها و منطق اختصاصی قرار گرفت؛ اجزای فرم، پرواز، حساب، ثبت‌نام و نمایش وضعیت مشترک شدند.
-- اجزای رسمی shadcn-vue با Reka UI اضافه شدند و با رنگ، فونت، تصاویر و جهت فارسی Theme هماهنگ شدند. ورودی‌های بدون استفاده و وابستگی‌های اضافی تولیدشده پاک شدند.
-- Vue Router، مسیرهای سازگار با HTML قدیمی، محافظ نشست و نقش‌ها و استورهای auth/catalog/booking جای صفحه و شمارندهٔ نمونه را گرفتند.
-- قراردادهای API قبلی در لایهٔ services حفظ شدند. تمام درخواست مرورگر از مبدأ واحد و پورت ۵۱۷۳ است؛ Vite درخواست‌ها را به سرویس‌های قبلی پروکسی می‌کند. آدرس‌های محلی قدیمی آواتار نیز از مبدأ برنامه مصرف می‌شوند.
-- جست‌وجو، نتایج و ترتیب قیمت، جزئیات، پذیرش شرایط، اطلاعات و اعتبارسنجی مسافران، ثبت مستقیم رزرو و رسید قابل چاپ منتقل شدند.
-- ورود و ثبت‌نام دو نقش، پروفایل، تغییر رمز و آواتار، رزروها و مبالغ، ثبت شهر/فرودگاه/پرواز و مسافران پرواز به همان APIهای Theme متصل شدند.
-- رابط تنظیمات، مسافران دائمی و حذف حساب، محدودیت نبود API را نشان می‌دهد و موفقیت ساختگی ندارد. درگاه پرداخت و AI یا endpoint تازه‌ای اضافه نشد.
-- مبنای فعال کانتکست Theme شد؛ نیازمندی‌ها و کارهای پروپوزال در فایل‌های proposal-* حفظ شدند.
-- بررسی: build شامل TypeScript موفق؛ format:check موفق؛ هشت تست Chrome با پاسخ کنترل‌شدهٔ API موفق شدند. سناریوها شامل تقویم و قرارداد جست‌وجو، مرتب‌سازی و مودال، ورود تا ثبت رزرو، کد ملی نامعتبر، ثبت‌نام دو نقش، پروفایل و بلیط تاریخچه، فرم‌های مدیریتی، کنترل نقش، خطای شبکه و نشست منقضی بودند.
-- بررسی موبایل/دسکتاپ و تصاویر خروجی انجام شد. تست‌ها مشکل سرریز منوی حساب و از بین رفتن پیام فرم هنگام تازه‌سازی پروفایل را آشکار کردند و اصلاح شدند. رسید چاپی جداگانه بررسی و translate و انیمیشن مودال هنگام چاپ حذف شدند تا بخش بالای رسید بریده نشود.
-- محدودیت: سرویس‌های واقعی روی ۸۰۰۰ و ۵۰۴۱ هنگام بررسی پاسخ ندادند؛ ثبت واقعی رزرو و صحت مجوزها و داده‌های بک‌اند تأیید نشده است. THEME-012 تا دسترسی به سرویس واقعی بدون تیک می‌ماند. یک پورت عمومی، به معنی ادغام پردازش‌های دو بک‌اند قبلی نیست.
+- Adapted flight search to paginated responses, aggregating pages of up to 100 items for the existing result list and sorting.
+- Removed the nonexistent public airline catalog request and retained airline-ID fallback labels.
+- Added the flight-image proxy and image fields to the location types. Regression fixtures exercise paginated results and empty `201` booking responses.
+- Added an isolated PostgreSQL and real-service browser integration runner. It uses actual identity code and flight controllers/services/repositories; the C# bootstrap disables SMS.
+- Added the required Argon2 dependency to identity requirements and corrected a profile test to use `/profile/me`.
+- Verified 4 real-service browser scenarios, 34 identity API tests, 8 controlled browser tests, and the frontend production build. Scenarios cover two-page search, persisted booking/passengers, seat reduction, ticket history, profile/avatar/password flows, error handling, image uploads, and flight creation.
+- Production startup, migration execution, and actual SMS delivery were not part of that integration suite. The booking DTO does not supply a booking date; the interface does not invent one.
+- The integration runner removes its database, uploads, build artifacts, and processes after execution. Normal development data is not used by the suite.
 
-## ۲۰۲۶/۱۲/۱۶ — یکپارچه‌سازی راهنما و انتقال کانتکست
+## December 16, 2026 — Frontend workflows and documentation (UI-001–UI-011)
 
-- قواعد فایل راهنمای تکراری در `agent.md` حفظ و فایل `AGENTS.md` حذف شد؛ راهنمای واحد در ریشهٔ پروژه است.
-- مستندات فرانت از `context/frontend/` به `Front/context/` منتقل و نمایهٔ اضافی کانتکست ریشه حذف شد.
-- در راهنما الزام شد که پیش از هر تسک فرانت، نمایه، چک‌لیست و مستندات مرتبط از `Front/context/` خوانده و بارگذاری شوند.
-- ارجاع‌های READMEها و راهنما با مسیر جدید هماهنگ شدند؛ شناسه‌ها و وضعیت تکمیل کارها تغییر نکردند.
-- بررسی: پیوندهای نسبی و یکتایی و وضعیت کارها کنترل شدند. این تغییر صرفاً مستندات است و build مجدد لازم نبود.
-
-## ۲۰۲۶/۱۲/۱۶ — ایجاد کانتکست فرانت (FE-005)
-
-- پروپوزال ۸ صفحه‌ای `N.pdf` خوانده و نیازمندی‌های رابط مسافر، ایرلاین، مدیر و جست‌وجوی هوشمند استخراج شد.
-- مستندات نیازمندی، معماری فعلی، نیازهای اتصال، پرسش‌های باز و چک‌لیست دارای معیار پذیرش در `context/frontend/` ایجاد شدند.
-- قابلیت‌های اختیاری از کارهای اصلی و پیشنهادهای طراحی از الزام‌های صریح جدا شدند.
-- `agent.md`، `AGENTS.md` و READMEها به روال خواندن و به‌روزرسانی کانتکست متصل شدند.
-- بررسی: پیوندهای نسبی، یکتایی شناسه‌های کارها و انطباق موارد تیک‌خورده با کد و بررسی‌های قبلی کنترل شدند. این تغییر صرفاً مستندات است؛ build مجدد لازم نبود.
-- محدودیت: قرارداد واقعی API و جزئیات باز محصول هنوز تعیین نشده‌اند؛ هیچ فیچر محصول در این مرحله پیاده نشده است.
-
-## ۲۰۲۶/۱۲/۱۶ — آماده‌سازی پایه (FE-001 تا FE-004)
-
-- قالب پیش‌فرض Vue، کامپوننت‌ها، آیکون‌ها، لوگو، favicon و استایل‌های نمونه حذف شدند.
-- صفحهٔ سادهٔ فارسی و RTL در `Front/src/App.vue` جایگزین شد.
-- Tailwind CSS 4 به Vite و فایل CSS اصلی متصل شد.
-- Pinia در `Front/src/main.ts` ثبت و استور نمونهٔ شمارنده ساخته شد.
-- پلاگین Vue DevTools و `npm-run-all2` حذف شدند؛ build بررسی نوع و سپس ساخت را مستقیم اجرا می‌کند.
-- بررسی انجام‌شده در تغییر قبلی: `npm run build` موفق؛ Chrome رندر Vue، کلیک افزایش و بازنشانی، استایل محاسبه‌شدهٔ Tailwind و عرض‌های ۳۷۵ و ۱۴۴۰ را بدون خطای runtime تأیید کرد.
-- محدودیت: صفحه و استور فعلی نمونه‌اند؛ هیچ سرویس واقعی یا نقش محصول به برنامه وصل نشده است.
+- Established page-based Vue/TypeScript organization, shared UI components, centralized API access, Pinia stores, and router guards.
+- Implemented search, flight details, travel conditions, passenger validation, reservations, printable receipts, account flows, and management forms.
+- Documented interface previews that do not yet have persistence. Kept proposal planning separate from implemented behavior.
+- Recorded successful build and browser checks for desktop/mobile behavior, registration, authentication, forms, ticket printing, errors, and expiry. Real-service verification was subsequently completed on December 20.

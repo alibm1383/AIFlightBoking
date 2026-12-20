@@ -1,30 +1,29 @@
-# محدودهٔ فعال: انتقال Theme
+# Frontend scope and requirements
 
-در مرحلهٔ اتصال API (۲۰۲۶/۱۲/۲۰)، همین UI و قابلیت‌ها حفظ می‌شوند؛ قراردادهای بک‌اند موجود در `backend/` بر فرض‌های قدیمی Theme تقدم دارند. تست نهایی باید با HTTP واقعی و دیتابیس موقت انجام شود و قابلیت‌های API که در فرانت نیستند اضافه نشوند.
+## Implemented workflows
 
-منبع اصلی، صفحات HTML و JavaScript موجود در `Theme/geotrip` است. ظاهر GeoTrip، فارسی و RTL، رنگ اصلی `#0466c8`، فونت IRANSans، تصاویر قالب و جریان‌های موجود به Vue 3 و TypeScript منتقل می‌شوند. Bootstrap و jQuery و Vue سراسری CDN وارد برنامه نمی‌شوند؛ عناصر تعاملی با shadcn-vue و Reka UI اجرا می‌شوند.
+- Search one-way flights by source airport, destination airport, Gregorian API date, and passenger count. Display price, time, availability, route, and details; retain price sorting.
+- Display a Persian calendar while transmitting Gregorian dates. Keep the interface Persian and RTL, with responsive layouts and accessible dialogs.
+- Read the current account from `/profile/me` and use role IDs `1` (administrator), `2` (airline), and `3` (customer) for navigation.
+- Register customers and airlines, sign in by phone/password, manage the authenticated session, edit the corresponding profile, change passwords, and upload avatars.
+- Review flight conditions, enter passengers, validate Iranian national codes and duplicate entries, and submit bookings. Support one to five passengers, subject to available seats.
+- Read reservation history and passenger details and display printable tickets. Show booking amounts in rials.
+- Create cities and airports with multipart forms and optional images. Create flights and read flight passenger lists through airline pages.
 
-## رفتارهایی که منتقل می‌شوند
+## Features without connected persistence
 
-- صفحهٔ اصلی با تصویر پرواز، جست‌وجوی یک‌طرفه، انتخاب فرودگاه، تاریخ و تعداد مسافر.
-- دریافت نتایج از API با `SourceId`، `DestinationId` و `DepartureDate`؛ نمایش قیمت، زمان، ظرفیت، مسیر و جزئیات پرواز؛ ترتیب پیش‌فرض، بیشترین و کمترین قیمت.
-- تشخیص نقش از `/profile/me`؛ نقش ۱ مدیر، نقش ۲ شرکت هواپیمایی و نقش ۳ مسافر است. انتخاب پرواز برای ایرلاین به فهرست مسافران همان پرواز می‌رود.
-- جزئیات پرواز، پذیرش شرایط، ورود در صورت نیاز و ثبت مسافران با کنترل کد ملی، تکرار کد، تاریخ تولد و جنسیت ۰/۱.
-- ثبت مستقیم رزرو در `/api/Bookings`، نمایش رسید و مودال چاپ یا ذخیرهٔ PDF مرورگر. مطابق منبع، مرحلهٔ پرداخت واقعی وجود ندارد.
-- ورود با فرم OAuth2، ثبت‌نام مسافر و شرکت، ذخیرهٔ توکن و پروفایل، ویرایش پروفایل بر اساس نقش، تغییر رمز و بارگذاری آواتار تا ۲ مگابایت.
-- رزروهای من و جزئیات مبالغ از API رزروها؛ دریافت مسافران رزرو برای نمایش و چاپ بلیط.
-- ثبت شهر و فرودگاه با FormData و ثبت پرواز با مقادیر پیش‌فرض خود Theme؛ فرم‌ها بر اساس نقش نمایش داده می‌شوند.
+Permanent traveler records, account deletion, notification settings, and two-factor authentication are interface previews. They must disclose their current limitations and must not display artificial persistence success. Payment information is derived from bookings; bank payment processing is not connected. AI search and recommendations are not implemented.
 
-## قسمت‌های صرفاً ظاهری منبع
+## Integration requirements
 
-Theme برای مسافران دائمی، ذخیرهٔ تنظیمات اعلان، ارسال کد تأیید دومرحله‌ای و حذف حساب API عملیاتی ندارد. رابط این قسمت‌ها منتقل شده و محدودیت آن‌ها مشخص است. نام مسافران نمونه یا اعلان‌های ساختگی به‌عنوان دادهٔ واقعی کاربر نمایش داده نمی‌شوند. لینک‌های Theme به صفحات ناموجود، انتخاب ارز بی‌اثر و تبلیغات نمونه، قابلیت اجرایی محسوب نمی‌شوند.
+The actual DTOs and routes in `backend/` define API contracts. Normalize case differences at the HTTP boundary. Accept empty successful response bodies. Aggregate flight search pages in the service adapter and keep page components independent of transport response envelopes.
 
-دو نسخهٔ `home-flight.html` و `home-flight (3).html` به یک صفحه ادغام شده‌اند؛ نسخهٔ اصلی با جست‌وجوی سرور مرجع است. نمونه‌های مستندات قالب در `documantion` صفحهٔ محصول محسوب نمی‌شوند.
+All browser API requests use the application origin. Normal development uses port 5173, with identity and flight services behind the proxy. Additional backend features outside the current screens do not require additional UI.
 
-## الزامات معماری و تجربهٔ کاربری
+## Presentation and data
 
-هر صفحه به همراه اجزای اختصاصی، مودال‌ها و منطق خودش در یک پوشه قرار می‌گیرد. اجزای مشترک به جای کپی شدن قابل استفادهٔ مجدد هستند. پایه‌های رابط از خروجی رسمی shadcn-vue استفاده می‌کنند. فرم‌ها برچسب، پیام خطا، حالت ارسال و جلوگیری از ارسال تکراری دارند؛ چیدمان موبایل، کیبورد، focus، بستن مودال و حالت خالی بررسی می‌شوند.
+Use the existing blue design tokens, IRANSans fonts, shared form controls, and RTL dialog behavior. Prices are in Iranian rials. The flight form interprets date/time input as Tehran time and sends UTC timestamps. Gender values are `0` and `1`. Do not fabricate missing booking dates, statuses, airline names, or reservation IDs.
 
-مبالغ مطابق کد اصلی ریال‌اند. نمایش تاریخ شمسی و زمان تهران است و تاریخ ارسالی جست‌وجو میلادی `YYYY-MM-DD` باقی می‌ماند. سراسری `Date` بازنویسی نمی‌شود. حداکثر مسافران با مرحلهٔ رزرو Theme هماهنگ شده و ۵ نفر یا ظرفیت کمتر پرواز است.
+## Quality criteria
 
-برنامهٔ فرانت یک اپلیکیشن و یک پورت عمومی `5173` دارد. APIها از همان مبدأ درخواست می‌شوند. سرویس‌های قبلی پشت پروکسی قرار دارند؛ ادغام اجرایی بک‌اند از محدودهٔ پوشهٔ Front خارج است.
+Run the production build and relevant browser checks after source changes. Verify API integration through real HTTP and isolated persistence. Preserve useful validation, error messages, keyboard interactions, loading states, and mobile layout behavior.

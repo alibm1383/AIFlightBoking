@@ -90,8 +90,8 @@ async function submit() {
         /><AppField v-model="form.flightNumber" label="شماره پرواز" dir="ltr" required />
       </fieldset>
       <div class="rounded-lg bg-muted p-4 text-xs leading-8 text-muted-foreground">
-        مطابق مقادیر پیش‌فرض Theme: ظرفیت ۱۸۰ نفر، قیمت ۵٬۰۰۰٬۰۰۰ ریال و توضیح «پرواز داخلی». شناسهٔ
-        شرکت از توکن حساب گرفته می‌شود.
+        مقادیر پیش‌فرض پرواز: ظرفیت ۱۸۰ نفر، قیمت ۵٬۰۰۰٬۰۰۰ ریال و توضیح «پرواز داخلی». شناسهٔ شرکت
+        از توکن حساب گرفته می‌شود.
       </div>
       <FeedbackMessage :message="task.error.value" /><FeedbackMessage
         :message="task.success.value"

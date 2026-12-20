@@ -143,5 +143,5 @@ router.beforeEach(async (to) => {
   if (roles && auth.profile && !roles.includes(auth.role || 0)) return '/account/profile'
 })
 router.afterEach((to) => {
-  document.title = `${String(to.meta.title || 'ژئوتریپ')} | GeoTrip`
+  document.title = `${String(to.meta.title || 'پرواز هوشمند')} | AI Flight Booking`
 })

@@ -11,7 +11,7 @@ defineProps<{ title: string; description: string }>()
       </div>
       <div class="relative hidden items-center justify-center bg-secondary p-12 lg:flex">
         <div>
-          <img src="/theme/img/login.svg" alt="" class="mx-auto mb-8 h-64 w-full object-contain" />
+          <img src="/assets/img/login.svg" alt="" class="mx-auto mb-8 h-64 w-full object-contain" />
           <h2 class="text-center text-xl font-bold text-primary">همراه شما تا مقصد</h2>
           <p class="mt-4 text-center text-sm leading-8 text-muted-foreground">
             پروازتان را پیدا کنید و رزروهای خود را همیشه در دسترس داشته باشید.

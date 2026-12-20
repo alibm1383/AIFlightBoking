@@ -15,7 +15,7 @@ const catalog = useCatalogStore()
       <div class="flex min-w-0 flex-1 flex-col gap-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <img src="/theme/img/air-1.png" alt="" class="size-10 object-contain" />
+            <img src="/assets/img/air-1.png" alt="" class="size-10 object-contain" />
             <div>
               <h2 class="text-sm font-semibold">{{ catalog.airlineName(flight.airlineId) }}</h2>
               <p class="mt-1 text-xs text-muted-foreground">

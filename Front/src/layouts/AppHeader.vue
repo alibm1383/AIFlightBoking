@@ -33,8 +33,11 @@ function logout() {
   <header class="no-print relative z-30 border-b bg-white">
     <div class="page-container flex h-20 items-center justify-between gap-5">
       <div class="flex items-center gap-8">
-        <RouterLink to="/" aria-label="صفحه اصلی ژئوتریپ"
-          ><img src="/theme/img/logo.png" alt="GeoTrip" class="h-9 w-auto max-w-32 object-contain"
+        <RouterLink to="/" aria-label="صفحه اصلی پرواز هوشمند"
+          ><img
+            src="/assets/img/brand.svg"
+            alt="AI Flight Booking"
+            class="h-9 w-auto max-w-32 object-contain"
         /></RouterLink>
         <nav class="hidden items-center gap-7 text-sm md:flex" aria-label="منوی اصلی">
           <RouterLink
@@ -91,7 +94,7 @@ function logout() {
               ><Menu class="size-5" /></Button></SheetTrigger
           ><SheetContent side="right" dir="rtl" class="w-80"
             ><SheetHeader class="text-right"
-              ><SheetTitle>ژئوتریپ</SheetTitle
+              ><SheetTitle>پرواز هوشمند</SheetTitle
               ><SheetDescription>جست‌وجو و رزرو بلیط هواپیما</SheetDescription></SheetHeader
             >
             <nav class="flex flex-col gap-2 p-5">

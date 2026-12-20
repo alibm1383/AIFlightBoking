@@ -24,7 +24,7 @@ export const travelApi = {
     for (let page = 1; ; page++) {
       query.set('PageNumber', String(page))
       const result = await request<PagedResult<Flight> | Flight[]>('travel', `/Flights?${query}`)
-      // Support the former array response as well as the current paged API.
+      // Support an array response as well as the current paged API.
       if (Array.isArray(result)) return result
       flights.push(...result.items)
       if (flights.length >= result.totalCount || !result.items.length) return flights

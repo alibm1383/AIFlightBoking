@@ -69,7 +69,7 @@ export async function request<T>(
   try {
     data = text ? JSON.parse(text) : null
   } catch {
-    /* Some Theme endpoints return text or an empty body. */
+    /* Some endpoints return text or an empty body. */
   }
   if (!response.ok) {
     if (response.status === 401 && token && !path.startsWith('/auth/')) {
@@ -96,7 +96,7 @@ export function assetUrl(path?: string) {
   try {
     const url = new URL(path, `${apiBases.account || window.location.origin}/`)
     if (!['http:', 'https:'].includes(url.protocol)) return ''
-    // Legacy APIs can return absolute local URLs. Keep their images on the app origin.
+    // API responses can contain absolute local URLs. Keep their images on the app origin.
     if (['localhost', '127.0.0.1'].includes(url.hostname) && ['8000', '5041'].includes(url.port)) {
       return `${url.pathname}${url.search}`
     }

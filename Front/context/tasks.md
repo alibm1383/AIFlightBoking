@@ -1,27 +1,25 @@
-# کارهای فعال مهاجرت Theme
+# Implementation and verification tasks
 
-مبنای این مرحله [کد Theme](theme-migration.md) و [نیازمندی‌های فعال](requirements.md) است. چک‌لیست قبلی پروپوزال در [بایگانی](proposal-tasks.md) حفظ شده و در این مرحله تیک نمی‌خورد.
+## Frontend workflows
 
-## پیاده‌سازی
+- [x] **UI-001:** Document page routes, API boundaries, and interface-only features.
+- [x] **UI-002:** Organize pages, private components, shared UI, services, and domain types.
+- [x] **UI-003:** Provide reusable form, dialog, calendar, navigation, and feedback components.
+- [x] **UI-004:** Route account and flight API traffic through the frontend origin.
+- [x] **UI-005:** Connect search, results, details, and price sorting.
+- [x] **UI-006:** Connect registration, login, profiles, roles, and session handling.
+- [x] **UI-007:** Connect passenger entry, booking creation, and receipts.
+- [x] **UI-008:** Connect reservation history, profile updates, password changes, and avatars.
+- [x] **UI-009:** Connect city, airport, flight, and flight-passenger forms/pages.
+- [x] **UI-010:** Clearly label unconnected settings, permanent travelers, and account deletion.
+- [x] **UI-011:** Verify browser workflows, responsive layouts, ticket printing, and the production build.
+- [x] **UI-012:** Verify connected workflows with actual backend implementations and isolated PostgreSQL. Production startup, migrations, and SMS delivery are outside this check.
 
-- [x] **THEME-001 — بررسی منبع و نگاشت صفحات.** معیار پذیرش: صفحات اصلی، نسخه‌های تکراری، endpointها و بخش‌های صرفاً ظاهری شناسایی و در کانتکست ثبت شوند.
-- [x] **THEME-002 — معماری صفحه‌محور Vue 3.** معیار پذیرش: هر صفحه و منطق، اجزا و مودال‌های اختصاصی آن در یک پوشه باشند؛ اجزای مشترک مستقل و APIها و نوع‌ها جدا باشند.
-- [x] **THEME-003 — پایه‌های shadcn-vue و ظاهر Theme.** معیار پذیرش: اجزای رسمی برای فرم‌ها، کارت‌ها، انتخاب، مودال، تقویم، منو، جدول و ناوبری موبایل مصرف شوند؛ رنگ، فونت و تصاویر Theme حفظ شوند.
-- [x] **THEME-004 — API و مبدأ واحد.** معیار پذیرش: endpointها و فیلدهای منبع حفظ و درخواست مرورگر از مبدأ برنامه باشد؛ dev و preview روی پورت ثابت ۵۱۷۳ اجرا شوند. این تیک به معنی ادغام پردازش‌های بک‌اند نیست.
-- [x] **THEME-005 — جست‌وجو و نتایج.** معیار پذیرش: فرم، تاریخ شمسی با ارسال میلادی، تعداد مسافر، لیست، ترتیب قیمت و مودال جزئیات به لایهٔ API متصل باشند.
-- [x] **THEME-006 — ثبت‌نام، ورود و نشست نقش‌ها.** معیار پذیرش: قراردادهای login/customer/airline، پروفایل، خروج، انقضا و محافظ مسیرها پیاده شوند.
-- [x] **THEME-007 — جزئیات، مسافران و رسید.** معیار پذیرش: پذیرش شرایط، ادامه پس از ورود، کنترل مسافران، POST رزرو، دریافت رسید و نمایش چاپ پیاده شوند.
-- [x] **THEME-008 — حساب، پروفایل و رزروها.** معیار پذیرش: پروفایل و تغییر رمز و آواتار، فهرست رزرو و مبالغ، دریافت مسافران بلیط از APIهای قبلی متصل شوند.
-- [x] **THEME-009 — فرم‌های مدیریتی.** معیار پذیرش: ثبت شهر و فرودگاه با FormData، پرواز با مقادیر منبع و فهرست مسافران با محافظ نقش پیاده شوند.
-- [x] **THEME-010 — انتقال صفحات فاقد API.** معیار پذیرش: رابط مسافران دائمی، تنظیمات و حذف حساب موجود باشد و محدودیت واقعی آن‌ها صریح نمایش داده شود؛ موفقیت ساختگی یا endpoint فرضی ساخته نشود.
+## Integration and documentation
 
-تیک‌های بالا وضعیت پیاده‌سازی فرانت را نشان می‌دهند. تأیید سرویس واقعی مستقل است و در بخش بعد بدون تیک می‌ماند.
+- [x] **API-001:** Adapt flight pagination, remove the nonexistent public airline catalog request, proxy images, and verify real persistence. Recorded on December 20, 2026: 4 real-service scenarios, 34 identity tests, and 8 browser regression tests passed; the frontend build passed.
+- [x] **DOC-001:** Provide an English project setup guide and frontend guide, align application naming and assets, include actual-code screenshots, and verify links, assets, build, and browser regressions.
 
-## بررسی و ادامه
+Proposal planning is preserved in [proposal-tasks.md](proposal-tasks.md). Proposed work is not implicitly part of the implemented application.
 
-- [x] **THEME-011 — بررسی مرورگر و کیفیت فرانت.** معیار پذیرش: build، format:check، تست‌های مرورگر، بررسی موبایل/دسکتاپ و چاپ رسید موفق و نتیجه در گزارش تغییر ثبت شود.
-- [x] **THEME-012 — تأیید اتصال با سرویس واقعی.** ورود واقعی، نقش‌ها، ثبت رزرو، دریافت بلیط و فرم‌های مدیریتی با بک‌اندهای مخزن و PostgreSQL موقت در محیط مجاز بررسی شدند. نتیجه در ۲۰۲۶/۱۲/۲۰: چهار سناریوی HTTP واقعی موفق؛ این تأیید مربوط به محیط یکپارچه‌سازی است و شامل production startup، migrationها و ارسال پیامک نیست.
-
-- [x] **API-001 — اتصال به بک‌اند مخزن بدون تغییر UI.** پاسخ صفحه‌بندی‌شدهٔ پرواز مصرف و درخواست عمومی ناموجود ایرلاین حذف شد؛ فایل‌های سفر از پروکسی دریافت شدند. چهار سناریوی HTTP واقعی با PostgreSQL موقت، ۳۴ تست بک‌اند حساب، هشت تست قبلی فرانت و build موفق بودند. بررسی قالب‌بندی تغییرات این کار موفق است؛ بررسی سراسری یک ایراد قبلی در `TravelTerms.vue` دارد که برای حفظ تغییرات کاربر دست‌نخورده مانده است.
-
-موارد اختیاری یا قابلیت‌های تازه خارج از Theme فعلاً وارد برنامه نشده‌اند. برای توسعهٔ آینده، کار جدید با معیار پذیرش اضافه و همراه با کد، مستندات و وضعیت آن به‌روز شود.
+Documentation verification: relative links/images resolve, renamed application assets load on the manual preview, the production build passes, and all 8 browser regression tests pass. The full formatting check still reports the pre-existing formatting issue in `TravelTerms.vue`; that unrelated component was preserved.

@@ -1,0 +1,20 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and build outputs
+node_modules/
+.venv/
+venv/
+**/bin/
+**/obj/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local frontend output
+Front/dist/
+Front/dist-ssr/
+Front/test-results/
+Front/playwright-report/

@@ -16,7 +16,7 @@ function submit(value: SearchParams) {
 <template>
   <section class="relative isolate flex min-h-[570px] items-center bg-slate-900 py-16 sm:py-24">
     <img
-      src="/theme/img/banner-flight.jpg"
+      src="/assets/img/banner-flight.jpg"
       alt=""
       class="absolute inset-0 -z-20 size-full object-cover"
       fetchpriority="high"

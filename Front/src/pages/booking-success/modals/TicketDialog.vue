@@ -27,7 +27,7 @@ function print() {
       >
       <div class="print-ticket space-y-6">
         <div class="flex flex-wrap justify-between gap-4 border-b pb-5">
-          <img src="/theme/img/logo.png" alt="GeoTrip" class="h-8 object-contain" />
+          <img src="/assets/img/brand.svg" alt="AI Flight Booking" class="h-8 object-contain" />
           <p class="text-xs text-muted-foreground">
             تاریخ ثبت: {{ date(booking.completedAt, true) }}
           </p>

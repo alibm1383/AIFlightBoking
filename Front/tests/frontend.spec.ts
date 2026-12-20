@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mockTheme, session, searchSession, token } from './fixtures/theme-api'
+import { mockApi, session, searchSession, token } from './fixtures/api'
 
 async function selectOption(page: Page, label: string, option: string) {
   await page.getByRole('combobox', { name: label, exact: true }).click()
@@ -19,7 +19,7 @@ async function selectDate(page: Page, label: string, pastYear?: string) {
 test('home, Persian calendar, search query, sorting and accessible flight dialog', async ({
   page,
 }) => {
-  const requests = await mockTheme(page)
+  const requests = await mockApi(page)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
@@ -54,10 +54,10 @@ test('home, Persian calendar, search query, sorting and accessible flight dialog
   expect(errors).toEqual([])
 })
 
-test('guest login continues booking, validates national code and posts the original booking contract', async ({
+test('guest login continues booking, validates national code and posts the booking API contract', async ({
   page,
 }) => {
-  const requests = await mockTheme(page)
+  const requests = await mockApi(page)
   await searchSession(page)
   await page.goto('/flights')
   await page.getByRole('button', { name: 'رزرو پرواز', exact: true }).first().click()
@@ -108,8 +108,10 @@ test('guest login continues booking, validates national code and posts the origi
   await page.screenshot({ path: test.info().outputPath('ticket-print.png'), fullPage: true })
 })
 
-test('account pages, profile contract and ticket history use Theme APIs', async ({ page }) => {
-  const requests = await mockTheme(page)
+test('account pages, profile contract and ticket history use account and travel APIs', async ({
+  page,
+}) => {
+  const requests = await mockApi(page)
   await session(page)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -146,7 +148,7 @@ test('account pages, profile contract and ticket history use Theme APIs', async 
 })
 
 test('role guards and admin city/airport multipart contracts', async ({ page }) => {
-  const requests = await mockTheme(page, 1)
+  const requests = await mockApi(page, 1)
   await session(page, 1)
   await page.goto('/manage/cities/new')
   await page.getByLabel('نام شهر', { exact: false }).fill('شیراز')
@@ -181,7 +183,7 @@ test('role guards and admin city/airport multipart contracts', async ({ page }) 
 })
 
 test('airline registration, flight defaults and passenger endpoint', async ({ page }) => {
-  const requests = await mockTheme(page, 2)
+  const requests = await mockApi(page, 2)
   await page.goto('/signup/airline')
   await page.getByLabel('نام شرکت هواپیمایی', { exact: false }).fill('شرکت هواپیمایی آزمایشی')
   await page.getByLabel('شماره موبایل', { exact: false }).fill('09123456789')
@@ -221,7 +223,7 @@ test('airline registration, flight defaults and passenger endpoint', async ({ pa
 })
 
 test('network failures, expired sessions, unknown routes and mobile menu', async ({ page }) => {
-  await mockTheme(page)
+  await mockApi(page)
   await page.route('**/api/Airports', (route) => route.abort('failed'))
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('ارتباط با سرور')
@@ -238,7 +240,7 @@ test('network failures, expired sessions, unknown routes and mobile menu', async
 test('customer registration preserves PascalCase fields and Persian birth-date conversion', async ({
   page,
 }) => {
-  const requests = await mockTheme(page)
+  const requests = await mockApi(page)
   await page.goto('/signup')
   await page.getByLabel(/^نام /).first().fill('علی')
   await page.getByLabel('نام خانوادگی', { exact: false }).fill('رضایی')
@@ -267,7 +269,7 @@ test('customer registration preserves PascalCase fields and Persian birth-date c
 test('expired token and HTTP 401 clear the session and protect account routes', async ({
   page,
 }) => {
-  await mockTheme(page)
+  await mockApi(page)
   await page.addInitScript(() => {
     localStorage.setItem(
       'token',

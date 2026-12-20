@@ -1,4 +1,4 @@
-> بایگانی: این سند مربوط به برنامه‌ریزی پروپوزال است. طبق درخواست فعلی کاربر، مبنای اجرای این مرحله Theme است؛ این فهرست در مهاجرت فعلی اجرا یا تیک زده نمی‌شود.
+> Archived proposal planning. Current implementation scope is documented in requirements.md and tasks.md.
 
 # نیازمندی‌های فرانت‌اند
 

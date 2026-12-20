@@ -8,11 +8,11 @@ import NotificationPreferences from './components/NotificationPreferences.vue'
 </script>
 <template>
   <AccountLayout
-    ><PageHeading title="تنظیمات" description="تنظیمات اعلان و امنیت حساب مطابق رابط Theme" />
+    ><PageHeading title="تنظیمات" description="تنظیمات اعلان و امنیت حساب" />
     <div class="space-y-6">
       <FeedbackMessage
         variant="info"
-        message="در کد Theme برای ذخیرهٔ تنظیمات و فعال‌سازی تأیید دومرحله‌ای API وجود ندارد؛ این بخش پیش‌نمایش رابط است."
+        message="سرویس ذخیرهٔ تنظیمات و فعال‌سازی تأیید دومرحله‌ای هنوز متصل نشده است؛ این بخش پیش‌نمایش رابط است."
       /><NotificationPreferences /><SectionCard title="تنظیمات امنیتی"
         ><h2 class="text-sm font-semibold">تأیید دومرحله‌ای</h2>
         <p class="my-4 text-sm leading-7 text-muted-foreground">

@@ -46,7 +46,7 @@ export async function searchSession(page: Page) {
     ),
   )
 }
-export async function mockTheme(page: Page, role = 3) {
+export async function mockApi(page: Page, role = 3) {
   const requests: { method: string; path: string; body: string | null }[] = []
   await page.route(/^http:\/\/127\.0\.0\.1:5173\/(api|auth|profile)\//, async (route: Route) => {
     const request = route.request()

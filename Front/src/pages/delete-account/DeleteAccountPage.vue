@@ -11,8 +11,8 @@ const open = ref(false)
   <AccountLayout
     ><PageHeading title="حذف پروفایل" /><SectionCard title="ذخیرهٔ اطلاعات پیش از حذف"
       ><p class="mb-6 text-sm leading-8 text-muted-foreground">
-        پیش از هر تغییری، رسید رزروهای خود را از بخش رزروها دریافت کنید. حذف حساب در کد فعلی Theme
-        به سرویس متصل نیست.
+        پیش از هر تغییری، رسید رزروهای خود را از بخش رزروها دریافت کنید. سرویس حذف حساب هنوز متصل
+        نشده است.
       </p>
       <div class="flex flex-wrap gap-3">
         <Button variant="destructive" @click="open = true">بررسی حذف حساب</Button

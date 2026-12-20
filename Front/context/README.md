@@ -1,32 +1,22 @@
-# کانتکست فرانت‌اند
+# Frontend documentation
 
-مبنای رابط کد موجود در `Theme/geotrip` است. در مهاجرت اولیه همان رابط، منطق و APIها به Vue 3 منتقل شدند؛ توسعه بر اساس پروپوزال انجام نمی‌شود.
+The application is a Vue 3 SPA connected to the identity and flight services in `backend/`. The active scope is the implemented booking interface and its API integration. Additional backend endpoints do not automatically require new frontend screens.
 
-از ۲۰۲۶/۱۲/۲۰، قرارداد اتصال از بک‌اندهای موجود در `backend/` گرفته می‌شود. درخواست فعلی فقط اتصال قابلیت‌های موجود و تست یکپارچه‌سازی واقعی است؛ UI و قابلیت‌های اضافی API توسعه داده نمی‌شوند. راهنما و وابستگی لازم اجرای بک‌اند نیز متناسب با این اتصال به‌روز شده‌اند.
+| Document                        | Purpose                                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| [Requirements](requirements.md) | Implemented behavior and explicitly unconnected features  |
+| [Page map](pages.md)            | Routes, page folders, and shared components               |
+| [Architecture](architecture.md) | Application structure, state, dates, and request handling |
+| [Integration](integration.md)   | Actual backend contracts, proxies, and real-service tests |
+| [Tasks](tasks.md)               | Completed work and validation limits                      |
+| [Change log](changes.md)        | Changes and verification evidence                         |
 
-## مستندات فعال
+Read this index, the task list, and relevant contracts before changing frontend code. Keep page-specific components, dialogs, and logic beside their page. Put reusable components in `src/components` and API requests in `src/services`.
 
-| فایل                                     | کاربرد                                     |
-| ---------------------------------------- | ------------------------------------------ |
-| [requirements.md](requirements.md)       | محدودهٔ واقعی مهاجرت و رفتار موجود در Theme |
-| [theme-migration.md](theme-migration.md) | نگاشت صفحات قدیمی به صفحات و اجزای Vue     |
-| [tasks.md](tasks.md)                     | وضعیت کارهای مهاجرت و محدودیت‌های بررسی    |
-| [architecture.md](architecture.md)       | ساختار صفحات، اجزای مشترک و قواعد توسعه    |
-| [integration.md](integration.md)         | APIهای قبلی، پورت واحد و روش اتصال         |
-| [changes.md](changes.md)                 | تغییرات و شواهد بررسی                      |
+Do not substitute mock APIs into the running application. Controlled responses belong only in regression tests. A real-service test must use actual HTTP APIs and persistence. Keep loading, failure, empty, and success states accurate; do not report a successful save for an unconnected feature.
 
-## وضعیت و روش کار
+Update relevant documentation with code changes and mark work complete only after its acceptance criteria have been checked. See [agent.md](../../agent.md) for repository conventions.
 
-- برای هر تسک فرانت، این نمایه، چک‌لیست و توضیحات مرتبط را پیش از تغییر بارگذاری کنید.
-- هر صفحه داخل `src/pages/<page>/` است. اجزای اختصاصی در `components/`، مودال‌ها در `modals/` و منطق اختصاصی کنار فایل صفحه قرار می‌گیرند. پوشهٔ خالی از پیش ساخته نشود.
-- اجزای تکرارشونده در `src/components/` و پایه‌های shadcn-vue در `src/components/ui/` نگهداری می‌شوند.
-- API واقعی با پاسخ ساختگی در محیط برنامه جایگزین نشده است؛ فقط تست‌ها پاسخ کنترل‌شده دارند.
-- قابلیت‌هایی که در Theme صرفاً ظاهر دارند، به‌وضوح به‌عنوان فاقد API معرفی شده‌اند و موفقیت ساختگی ندارند.
-- کار فقط با تحقق معیار پذیرش تیک بخورد. بررسی با API شبیه‌سازی‌شده، تأیید سرویس واقعی نیست.
-- هم‌زمان با کد، معماری، یادداشت اتصال، کارها و گزارش تغییرات را به‌روز کنید.
+## Planning archive
 
-[agent.md](../../agent.md) راهنمای عمومی ریشه است. دستور فعلی کاربر اتصال APIهای موجود و تست واقعی را با حفظ UI و قابلیت‌های فرانت درخواست می‌کند.
-
-## بایگانی
-
-[نیازمندی‌های پروپوزال](proposal-requirements.md) و [چک‌لیست پروپوزال](proposal-tasks.md) برای مراجعهٔ بعدی حفظ شده‌اند و مبنای این مهاجرت نیستند.
+[Proposal requirements](proposal-requirements.md) and [proposal tasks](proposal-tasks.md) are planning references. They are not evidence that their proposed features have been implemented.

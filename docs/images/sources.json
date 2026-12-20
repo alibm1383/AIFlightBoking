@@ -1,0 +1,20 @@
+[
+  {
+    "image": "api-client.png",
+    "source": "Front/src/services/travel.ts",
+    "startLine": 16,
+    "endLine": 33
+  },
+  {
+    "image": "flight-search.png",
+    "source": "backend/flight-service/Data/Repositories/FlightRepository.cs",
+    "startLine": 51,
+    "endLine": 90
+  },
+  {
+    "image": "identity-routes.png",
+    "source": "backend/identity-service/app/core/modules/auth/router.py",
+    "startLine": 27,
+    "endLine": 46
+  }
+]

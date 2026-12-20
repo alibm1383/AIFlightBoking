@@ -14,7 +14,7 @@ const open = ref(false)
     ><AsyncState
       empty
       empty-title="مسافر ذخیره‌شده‌ای در دسترس نیست"
-      empty-description="این بخش در Theme نمونهٔ ظاهری است و سرویس ذخیره‌سازی ندارد. اطلاعات مسافران هر رزرو در زمان رزرو دریافت می‌شود." /><TravelerDialog
+      empty-description="سرویس ذخیره‌سازی مسافران دائمی هنوز متصل نشده است. اطلاعات مسافران هر رزرو در زمان رزرو دریافت می‌شود." /><TravelerDialog
       v-model:open="open"
   /></AccountLayout>
 </template>

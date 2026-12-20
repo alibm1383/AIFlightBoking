@@ -21,7 +21,7 @@ const open = defineModel<boolean>('open', { default: false })
         ></DialogHeader
       ><FeedbackMessage
         variant="info"
-        message="در Theme هیچ endpoint برای حذف حساب وجود ندارد. امکان حذف واقعی تا تعیین API غیرفعال است."
+        message="سرویس حذف حساب هنوز متصل نشده است. امکان حذف واقعی تا تعیین API غیرفعال است."
       /><DialogFooter
         ><Button variant="outline" @click="open = false">منصرف شدم</Button
         ><Button disabled variant="destructive">حذف حساب؛ نیازمند API</Button></DialogFooter

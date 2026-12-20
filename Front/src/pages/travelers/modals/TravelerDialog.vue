@@ -19,7 +19,7 @@ const form = reactive({ firstName: '', lastName: '', mobile: '', birthDate: '' }
     ><DialogContent dir="rtl"
       ><DialogHeader class="text-right"
         ><DialogTitle>افزودن مسافر جدید</DialogTitle
-        ><DialogDescription>فرم مسافر بر اساس قالب Theme</DialogDescription></DialogHeader
+        ><DialogDescription>اطلاعات مسافر</DialogDescription></DialogHeader
       >
       <div class="grid gap-4 sm:grid-cols-2">
         <AppField v-model="form.firstName" label="نام" /><AppField
@@ -33,7 +33,7 @@ const form = reactive({ firstName: '', lastName: '', mobile: '', birthDate: '' }
       </div>
       <FeedbackMessage
         variant="info"
-        message="در Theme برای ذخیره و بازیابی مسافران دائمی API تعریف نشده است. اطلاعات این فرم ثبت نمی‌شود؛ مسافران رزرو را در مرحلهٔ رزرو وارد کنید."
+        message="سرویس ذخیره و بازیابی مسافران دائمی هنوز متصل نشده است. اطلاعات این فرم ثبت نمی‌شود؛ مسافران رزرو را در مرحلهٔ رزرو وارد کنید."
       /><Button disabled>ذخیرهٔ مسافر؛ نیازمند API</Button></DialogContent
     ></Dialog
   >

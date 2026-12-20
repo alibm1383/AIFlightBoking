@@ -1,54 +1,29 @@
-# معماری فعال فرانت‌اند
+# Frontend architecture
 
-برنامه یک Vue 3 SPA با TypeScript، Tailwind CSS 4، Pinia، Vue Router و shadcn-vue است. منبع مهاجرت Theme است و Bootstrap/jQuery در زمان اجرا استفاده نمی‌شود.
+The frontend is a Vue 3 SPA using TypeScript, Vue Router, Pinia, Tailwind CSS 4, and Reka UI/shadcn-vue primitives.
 
-```text
-Front/
-  src/
-    pages/<page>/
-      <Page>.vue
-      components/       # فقط اجزای اختصاصی همان صفحه، در صورت نیاز
-      modals/           # فقط مودال‌های همان صفحه، در صورت نیاز
-      use<Page>.ts      # منطق اختصاصی در صورت نیاز
-    components/
-      ui/               # پایه‌های رسمی shadcn-vue با Reka UI
-      shared/           # اجزای تکراری فرم، تاریخ، بازخورد، جدول و وضعیت
-      flights/          # جست‌وجو، کارت و مسیر مشترک پرواز
-      auth/             # فرم ثبت‌نام مشترک دو نقش
-    layouts/            # قاب‌های عمومی، حساب و ورود
-    composables/        # فقط منطق واقعاً مشترک
-    services/           # HTTP و APIهای حساب و سفر
-    stores/             # auth، catalog، booking
-    types/              # مدل‌های دامنهٔ API
-    lib/                # قالب‌بندی، اعتبارسنجی، ذخیره‌سازی و cn
-    router/             # مسیرها، aliasهای قدیمی و guard نقش و ورود
-    assets/main.css     # توکن‌های Theme و Tailwind
-  public/theme/         # فقط تصاویر و فونت‌های مصرف‌شدهٔ Theme
-  tests/                # تست مرورگر کنترل‌شده و integration واقعی در زیرپوشهٔ integration
-  context/              # کانتکست و پیگیری تغییرات
-```
+## Organization
 
-قانون اصلی: کامپوننت، مودال و منطق اختصاصی هر صفحه در پوشهٔ خودش بمانند. فقط کدی که حداقل در چند محل استفاده می‌شود یا مسئولیت عمومی دارد به لایهٔ مشترک منتقل شود. [نگاشت صفحات](theme-migration.md) محل دقیق هر بخش را نشان می‌دهد.
+Pages live in `src/pages/<page>/`, with their private components, dialogs, and composable logic beside them. Shared presentation belongs in `src/components`; shared behavior belongs in `src/composables`. HTTP calls and API contracts belong in `src/services` and `src/types`.
 
-## وضعیت و داده
+Static images, project branding, and fonts are in `public/assets`. Global design tokens and Tailwind configuration are in `src/assets/main.css`. The [page map](pages.md) lists routes and their implementation folders.
 
-- `auth`: توکن، اطلاعات پروفایل، نام، نقش و شناسه؛ تشخیص انقضا و خروج.
-- `catalog`: فرودگاه‌ها با جلوگیری از درخواست هم‌زمان تکراری؛ نام جایگزین ایرلاین بر اساس شناسه.
-- قرارداد جدید API پرواز صفحه‌بندی‌شده است؛ تجمیع صفحه‌ها در `services/travel.ts` انجام می‌شود و صفحات همان آرایهٔ قبلی را دریافت می‌کنند. کاتالوگ عمومی ایرلاین در بک‌اند فعلی موجود نیست؛ نام ایرلاین با متن جایگزین شناسه نمایش داده می‌شود.
-- `booking`: پارامترهای جست‌وجو، پرواز انتخابی و رسید رزرو؛ سازگار با کلیدهای قبلی sessionStorage.
-- فرم‌ها و مودال‌ها وضعیت محلی دارند؛ async task حالت انتظار، خطا و موفقیت را جدا نگه می‌دارد.
-- درخواست‌های HTTP از فایل‌های صفحه جدا هستند؛ نوع داده‌های دامنه در `types/domain.ts` تعریف شده است.
+## State and requests
 
-## دسترسی و مسیرها
+- `auth` stores the token and profile, computes the display name/role/user ID, and handles expiry and logout.
+- `catalog` loads airport records with in-flight request deduplication and supplies display-name helpers. The current API has no public airline catalog, so airline IDs are displayed with a fallback label.
+- `booking` stores search parameters, the selected flight, and completed receipt data. Session storage preserves the booking flow across navigation and reloads.
+- Forms and dialogs keep private state locally. `useTask` separates loading, failure, and success states.
+- `services/http.ts` handles authorization headers, response normalization, errors, and empty bodies. `services/travel.ts` aggregates paginated flight responses into the array consumed by existing pages.
 
-نقش از پروفایل دریافت می‌شود: ۱ مدیر، ۲ ایرلاین، ۳ مسافر. فرم شهر/فرودگاه برای مدیر و فرم پرواز/مسافران پرواز برای ایرلاین است. محافظ مسیر تجربهٔ کاربری را کنترل می‌کند؛ مجوز نهایی باید در API اعمال شود. خطای دریافت پروفایل با امکان تلاش مجدد در قاب حساب نمایش داده می‌شود.
+## Routes and access
 
-## UI و تاریخ
+Profile role IDs are administrator `1`, airline `2`, and customer `3`. Route guards control navigation; API services are responsible for server-side access enforcement. Protected account layouts display profile retrieval errors and allow retrying.
 
-رنگ‌ها، فونت IRANSans و تصاویر از Theme آمده‌اند؛ پایه‌ها با shadcn-vue تولید شده‌اند. زبان و جهت عمومی فارسی و RTL است. تقویم PersianCalendar از `@internationalized/date` در Calendar و Popover شادسی‌ان استفاده و برای ارسال به میلادی تبدیل می‌شود. از جایگزین کردن `window.Date` و دستکاری مستقیم DOM استفاده نشده است.
+## UI and dates
 
-## بررسی
+The interface uses Persian text, RTL layout, shared blue design tokens, IRANSans fonts, and project-specific branding. Calendar controls use `PersianCalendar` from `@internationalized/date`, converting selected dates to Gregorian API values. Flight datetime inputs are interpreted in Tehran time and converted to UTC. Monetary amounts use rials.
 
-`npm run build` ابتدا TypeScript و سپس ساخت production را اجرا می‌کند. `npm run test:e2e` جریان‌ها و قراردادهای API را با پاسخ کنترل‌شده تست می‌کند. `npm run format:check` قالب‌بندی را بررسی می‌کند. هیچ‌یک به‌تنهایی تأیید بک‌اند واقعی نیست. تنظیم اجرای تست در README است.
+## Verification
 
-`npm run test:integration` دو سرویس واقعی را با PostgreSQL موقت و پروکسی Vite روی پورت مستقل اجرا می‌کند. میزبان C# کنترلرها و سرویس‌های بک‌اند را مستقیماً مصرف می‌کند و فقط ارسال پیامک غیرفعال است. ساختار و محدودیت دقیق محیط در `integration.md` آمده است.
+`npm run build` checks TypeScript and builds the application. `npm run test:e2e` verifies UI behavior with controlled fixtures. `npm run test:integration` runs actual identity and flight implementations with isolated PostgreSQL and a separate frontend port. Its C# bootstrap disables SMS; production startup and migrations remain outside that suite. See [integration notes](integration.md) for precise limits.

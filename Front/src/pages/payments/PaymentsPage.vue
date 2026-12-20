@@ -46,8 +46,7 @@ const { bookings, task, load, city } = useBookings()
           ></Table
         >
         <p class="mt-5 text-xs leading-7 text-muted-foreground">
-          این بخش مطابق Theme از API رزروها استفاده می‌کند؛ سرویس جداگانهٔ تراکنش یا پرداخت در کد
-          منبع وجود ندارد.
+          این بخش مبالغ رزروهای ثبت‌شده را نمایش می‌دهد؛ سرویس پرداخت بانکی هنوز متصل نشده است.
         </p></SectionCard
       ></AsyncState
     ></AccountLayout
