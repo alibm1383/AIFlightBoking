@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IOC", "IOC\IOC.csproj", "{3
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightBooking.API", "FlightBooking.API\FlightBooking.API.csproj", "{6CDD2C60-7E04-4F59-92BC-01B302C73FED}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightBooking.Tests", "FlightBooking.Tests\FlightBooking.Tests.csproj", "{BF3C587F-2997-41E0-BF5C-6D19625B566C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -49,6 +51,10 @@ Global
 		{6CDD2C60-7E04-4F59-92BC-01B302C73FED}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6CDD2C60-7E04-4F59-92BC-01B302C73FED}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6CDD2C60-7E04-4F59-92BC-01B302C73FED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF3C587F-2997-41E0-BF5C-6D19625B566C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF3C587F-2997-41E0-BF5C-6D19625B566C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF3C587F-2997-41E0-BF5C-6D19625B566C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF3C587F-2997-41E0-BF5C-6D19625B566C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
