@@ -13,7 +13,7 @@ export function useBookings() {
     await task.run(async () => {
       if (!auth.userId) throw new Error('شناسهٔ کاربر در دسترس نیست. دوباره وارد شوید.')
       const results = await Promise.allSettled([
-        travelApi.bookings(auth.userId),
+        travelApi.bookings(),
         catalog.loadAirports(),
       ])
       if (results[0].status === 'rejected') throw results[0].reason

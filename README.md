@@ -167,7 +167,7 @@ The identity service loads `.env` relative to its own directory, not the shell's
 
 ### 5. Apply the database migrations
 
-Set the connection string in the terminal used for .NET commands. Use the same database credentials configured for identity:
+Set `Jwt__SecretKey` in each .NET terminal to the same HS256 signing secret used by FastAPI (`SECRET_KEY`, at least 32 UTF-8 bytes). Keep this value out of Git and Vite. Set the connection string in the terminal used for .NET commands. Use the same database credentials configured for identity:
 
 ```bash
 export ConnectionStrings__DefaultConnection='Host=127.0.0.1;Port=5432;Database=aiflightbooking;Username=flight_app;Password=replace-with-your-local-password'
@@ -241,7 +241,7 @@ The following routes are used by the existing interface. Full identity schemas a
 | Flights  | `GET /api/Flights/{id}`                          | Read flight details                               |
 | Flights  | `GET /api/Flights/{id}/passengers`               | Read a flight's passengers                        |
 | Flights  | `POST /api/Bookings`                             | Create a booking and its passengers               |
-| Flights  | `GET /api/Bookings/{userId}`                     | Read a user's bookings                            |
+| Flights  | `GET /api/Bookings         `                     | Read the signed-in user's bookings                            |
 | Flights  | `GET /api/Bookings/{bookingId}/passengers`       | Read a booking's passengers                       |
 | Flights  | `POST /api/Cities`, `POST /api/Airports`         | Create locations using multipart data             |
 | Flights  | `POST /api/Flights`                              | Create a flight                                   |
@@ -340,7 +340,7 @@ Source: [Authentication router](backend/identity-service/app/core/modules/auth/r
 2. Reverse-proxy `/auth`, `/profile`, `/static`, and `/uploads` to identity; proxy `/api` and `/images` to the flight service. Vite configuration is not applied by a static production host.
 3. Configure both services for the same PostgreSQL database. Apply migrations deliberately and back up persistent data before schema changes.
 4. Provide persistent writable storage for identity `app/static/uploads` and flight API `wwwroot/images`. Keep database credentials and JWT/SMS secrets outside version control and browser environment variables.
-5. Configure TLS and review backend access policies before exposing the application beyond local development. The current flight controllers do not enforce JWT authorization; frontend role guards do not replace that enforcement.
+5. Configure TLS and supply the shared JWT key at runtime. The flight API checks account status and roles, and restricts passenger lists to their owners. Use the flight-service directory as the Docker build context.
 6. Review `BookingService` and `SmsSender` before enabling delivery: the current booking service uses a fixed recipient, and the provider expects `SmsSettings:x-api-key` and `SmsSettings:LineNumber`. Integration testing intentionally disables delivery.
 
 ## Troubleshooting
@@ -349,7 +349,7 @@ Source: [Authentication router](backend/identity-service/app/core/modules/auth/r
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `npm` cannot find `package.json`                     | Run it inside `Front/`. If a folder was moved or restored, `cd` to its absolute path again and check `pwd -P`.                       |
 | Vite reports the port is occupied                    | Stop the conflicting process or explicitly choose another port; `strictPort` prevents silent port changes.                           |
-| API requests return `502` or connection errors       | Start both backend processes, check proxy targets, and confirm the flight API uses port 5041 rather than its launch-profile default. |
+| API requests return `502` or connection errors       | Start both backend processes, check proxy targets, and confirm the flight API uses port 5041 as configured in the launch profile. |
 | Identity fails to load configuration                 | Check `backend/identity-service/.env` and all required database/JWT variables.                                                       |
 | Login/profile works but bookings fail                | Confirm both services use the same database and that the selected user, airline, and flight records exist.                           |
 | Airline cannot log in immediately after registration | The new account requires administrator approval.                                                                                     |

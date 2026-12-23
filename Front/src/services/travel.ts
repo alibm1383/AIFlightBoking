@@ -33,12 +33,12 @@ export const travelApi = {
   flight: (id: number) => request<Flight>('travel', `/Flights/${id}`),
   flightPassengers: (id: number) =>
     request<PassengerRecord[]>('travel', `/Flights/${id}/passengers`),
-  bookings: (userId: number) => request<Booking[]>('travel', `/Bookings/${userId}`),
+  bookings: () => request<Booking[]>('travel', '/Bookings'),
   bookingPassengers: (id: number) => request<Passenger[]>('travel', `/Bookings/${id}/passengers`),
-  createBooking: (body: { userId: number; flightId: number; passengers: Passenger[] }) =>
+  createBooking: (body: { flightId: number; passengers: Passenger[] }) =>
     request<{ id?: number } | null>('travel', '/Bookings', { method: 'POST', ...jsonBody(body) }),
   createCity: (body: FormData) => request('travel', '/Cities', { method: 'POST', body }),
   createAirport: (body: FormData) => request('travel', '/Airports', { method: 'POST', body }),
-  createFlight: (body: Omit<Flight, 'id'>) =>
+  createFlight: (body: Omit<Flight, 'id' | 'airlineId' | 'availableSeats'>) =>
     request('travel', '/Flights', { method: 'POST', ...jsonBody(body) }),
 }

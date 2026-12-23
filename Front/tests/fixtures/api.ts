@@ -99,7 +99,7 @@ export async function mockApi(page: Page, role = 3) {
     if (path === '/api/Bookings' && request.method() === 'POST')
       return route.fulfill({ status: 201, body: '' })
     if (/^\/api\/Bookings\/\d+\/passengers$/.test(path)) return respond({ $values: [passenger] })
-    if (/^\/api\/Bookings\/\d+$/.test(path))
+    if (path === '/api/Bookings' && request.method() === 'GET')
       return respond({
         $values: [
           {

@@ -76,3 +76,5 @@ Serve `dist/` with fallback to `index.html`. Forward `/auth`, `/profile`, `/stat
 - [API integration](context/integration.md)
 - [Implementation tasks](context/tasks.md)
 - [Change log](context/changes.md)
+
+The flight service requires the identity service’s HS256 key via `Jwt__SecretKey`. Never expose it to Vite. The API derives booking and airline ownership from the bearer token.

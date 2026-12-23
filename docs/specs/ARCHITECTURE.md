@@ -43,7 +43,7 @@ Identity remains in **FastAPI**; AI search is proposed to be orchestrated near t
 - `FlightDto`: ID, airline/route IDs, flight number, departure/arrival, capacity, available seats, price, optional description. It does **not** guarantee stops, amenities or class.
 - `FlightRepository.SearchAsync` applies route/date and optional price/airline filters, orders and **paginates** before returning. It does not currently filter out sold-out flights. The AI path must filter availability and must not rank only an arbitrarily price-sorted first page.
 - `BookingService.AddBookingAsync` checks current seat count, decrements availability, persists booking/PNR and invokes an SMS sender. It does not verify payment and contains a TODO for unit-of-work; race-safe atomic inventory decrement and ownership checks are not evidenced by this method.
-- `BookingsController` and `FlightsController` currently have no `[Authorize]` attributes. `FlightBooking.API/Program.cs` contains `UseAuthorization()` but does not configure JWT authentication. This is a **security gap to address/verify**, not an existing protection to claim.
+- The flight API validates HS256 tokens and current account status for protected actions. Controllers check roles, and services restrict passenger lists to the owning user or airline.
 
 ## Proposed AI flow
 

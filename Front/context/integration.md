@@ -32,13 +32,13 @@
 | GET  | `/api/Airports`، `/api/Airports/{id}` و `/api/Cities` | آرایه/جزئیات؛ تصویر احتمالی در `/images/...`                                                                                       |
 | GET  | `/api/Flights`                                        | `SourceId`، `DestinationId`، `DepartureDate` میلادی، `PageNumber` و `PageSize`؛ پاسخ `{ items, totalCount, pageNumber, pageSize }` |
 | GET  | `/api/Flights/{id}` و `/api/Flights/{id}/passengers`  | اطلاعات پرواز و مسافران                                                                                                            |
-| POST | `/api/Bookings`                                       | `userId`، `flightId` و `passengers`؛ پاسخ واقعی **201 با بدنهٔ خالی**                                                               |
-| GET  | `/api/Bookings/{userId}`                              | رزروها شامل شهرها، PNR و مبلغ؛ تاریخ رزرو و وضعیت در DTO فعلی نیستند                                                               |
+| POST | `/api/Bookings`                                       | `flightId` و `passengers`؛ پاسخ واقعی **201 با بدنهٔ خالی**                                                               |
+| GET  | `/api/Bookings`                              | رزروها شامل شهرها، PNR و مبلغ؛ تاریخ رزرو و وضعیت در DTO فعلی نیستند                                                               |
 | GET  | `/api/Bookings/{bookingId}/passengers`                | مسافران ذخیره‌شدهٔ رزرو                                                                                                             |
 | POST | `/api/Cities` و `/api/Airports`                       | multipart مطابق DTO، شامل تصویر اختیاری؛ پاسخ 201 خالی                                                                             |
 | POST | `/api/Flights`                                        | مشخصات موجود فرم؛ بک‌اند ظرفیت باقی‌مانده را از `capacity` تعیین می‌کند؛ پاسخ 201 خالی                                             |
 
-جنسیت ۰/۱ است. شناسهٔ ایرلاین همان `UserId` پروفایل/JWT است. خواندن JWT در فرانت صرفاً برای دادهٔ رابط است؛ اعتبارسنجی در بک‌اند حساب انجام می‌شود.
+جنسیت ۰/۱ است. شناسهٔ مالک رزرو یا پرواز از توکن معتبر در سرویس پرواز خوانده می‌شود. کلاینت هنگام ایجاد رزرو یا پرواز شناسهٔ مالک را ارسال نمی‌کند.
 
 برای حفظ لیست و مرتب‌سازی فعلی بدون افزودن UI صفحه‌بندی، `travelApi.flights` صفحات ۱۰۰تایی را تا `totalCount` می‌خواند و یک آرایه به صفحه تحویل می‌دهد. پاسخ آرایه‌ای قدیمی هم پشتیبانی می‌شود.
 

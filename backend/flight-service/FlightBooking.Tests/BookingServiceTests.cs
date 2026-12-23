@@ -21,7 +21,7 @@ public class BookingServiceTests
     };
     private readonly CreateBookingDto request = new()
     {
-        UserId = 7, FlightId = 42,
+        FlightId = 42,
         Passengers =
         [
             new() { FirstName = "Sara", LastName = "Test", NationalCode = "0000000001" },
@@ -32,19 +32,24 @@ public class BookingServiceTests
     public BookingServiceTests()
     {
         flights.Setup(r => r.GetFlightByIdAsync(flight.Id)).ReturnsAsync(flight);
-        service = new BookingService(bookings.Object, flights.Object, TestMapper.Instance, sms.Object);
+        var users = new Mock<IUserRepository>();
+        users.Setup(r => r.GetUserByIdAsync(7)).ReturnsAsync(new User
+        {
+            Id = 7, PhoneNumber = "09000000007", PasswordHash = "test-only", IsActive = true
+        });
+        service = new BookingService(bookings.Object, flights.Object, TestMapper.Instance, sms.Object, users.Object);
     }
 
     [Fact]
     public async Task AddBooking_PersistsPassengersAndSendsOneConfirmation()
     {
-        await service.AddBookingAsync(request);
+        await service.AddBookingAsync(request, 7);
 
         bookings.Verify(r => r.AddBookingAsync(It.Is<Booking>(b =>
             b.UserId == 7 && b.FlightId == 42 && b.Passengers.Count == 2 &&
             b.Passengers[0].NationalCode == "0000000001" && b.Passengers[1].FirstName == "Ali")), Times.Once);
         bookings.Verify(r => r.SaveChangesAsync(), Times.Once);
-        sms.Verify(s => s.SendSmsAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+        sms.Verify(s => s.SendSmsAsync("09000000007", It.IsAny<string>()), Times.Once);
     }
 
     [Fact]
@@ -52,7 +57,7 @@ public class BookingServiceTests
     {
         flight.AvailableSeats = 1;
 
-        await Assert.ThrowsAsync<BusinessException>(() => service.AddBookingAsync(request));
+        await Assert.ThrowsAsync<BusinessException>(() => service.AddBookingAsync(request, 7));
 
         Assert.Equal(1, flight.AvailableSeats);
         bookings.VerifyNoOtherCalls();
@@ -65,7 +70,7 @@ public class BookingServiceTests
         request.FlightId = 999;
         flights.Setup(r => r.GetFlightByIdAsync(999)).ReturnsAsync((Flight?)null);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => service.AddBookingAsync(request));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.AddBookingAsync(request, 7));
 
         flights.Verify(r => r.GetFlightByIdAsync(999), Times.Once);
         bookings.VerifyNoOtherCalls();
@@ -75,7 +80,7 @@ public class BookingServiceTests
     [Fact]
     public async Task AddBooking_ChargesFlightPriceForEachPassenger()
     {
-        await service.AddBookingAsync(request);
+        await service.AddBookingAsync(request, 7);
 
         bookings.Verify(r => r.AddBookingAsync(It.Is<Booking>(b => b.TotalAmount == 2500000m)), Times.Once);
     }
@@ -84,7 +89,7 @@ public class BookingServiceTests
     public async Task AddBooking_CanReserveExactlyTheRemainingSeats()
     {
         flight.AvailableSeats = request.Passengers.Count;
-        await service.AddBookingAsync(request);
+        await service.AddBookingAsync(request, 7);
 
         Assert.Equal(0, flight.AvailableSeats);
         Assert.Equal(10, flight.Capacity);
@@ -98,11 +103,11 @@ public class BookingServiceTests
         bookings.Setup(r => r.AddBookingAsync(It.IsAny<Booking>()))
             .Callback<Booking>(b => saved = b).Returns(Task.CompletedTask);
 
-        await service.AddBookingAsync(request);
+        await service.AddBookingAsync(request, 7);
 
         Assert.NotNull(saved);
         Assert.Matches("^[A-F0-9]{10}$", saved.PnrCode);
-        sms.Verify(s => s.SendSmsAsync(It.IsAny<string>(),
+        sms.Verify(s => s.SendSmsAsync("09000000007",
             It.Is<string>(message => message.Contains(saved.PnrCode))), Times.Once);
     }
 }

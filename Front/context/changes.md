@@ -2,6 +2,10 @@
 
 Record the task, resulting behavior, validation evidence, and relevant limits with each change.
 
+## API-002 — Authenticated travel requests
+
+Use the signed-in booking history and omit owner IDs from create requests. Type checking, 8 mocked browser tests and 10 ASP.NET unit tests passed. All 8 protected routes returned 401 without a token. Authenticated database integration was not run.
+
 ## December 20, 2026 — Project documentation and naming (DOC-001)
 
 - Added an English repository README covering structure, installation, configuration, API contracts, testing, deployment notes, troubleshooting, and screenshots of actual source excerpts.

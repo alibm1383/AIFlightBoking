@@ -17,12 +17,12 @@ Development origin is `:5173`; requests are relative when `VITE_API_BASE_URL` is
 - `GET /api/Flights`: query `SourceId`, `DestinationId`, `DepartureDate`, optional `AirlineId`, `FromTime`, `ToTime`, `MinPrice`, `MaxPrice`, `SortBy`, `PageNumber`, `PageSize` (maximum `100`). Response pages contain `items`, `totalCount`, `pageNumber`, `pageSize` after frontend response normalization. `Front/src/services/travel.ts` aggregates pages of 100.
 - `GET /api/Flights/{flightId}` / `GET /api/Flights/{flightId}/passengers`; `POST /api/Flights` creates a flight.
 - `GET /api/Cities`, `/api/Airports` and `/api/Airports/{id}` plus creation endpoints.
-- `POST /api/Bookings`: `{ "userId": 3, "flightId": 123, "passengers": [...] }`. Actual success is **201 with empty body**; do not assume returned booking ID, a payment or a bank receipt.
-- `GET /api/Bookings/{userId}` and `GET /api/Bookings/{bookingId}/passengers` provide persisted history/passenger data.
+- `POST /api/Bookings`: `{ "flightId": 123, "passengers": [...] }`. Actual success is **201 with empty body**; do not assume returned booking ID, a payment or a bank receipt.
+- `GET /api/Bookings` and `GET /api/Bookings/{bookingId}/passengers` provide persisted history/passenger data.
 - `FlightDto`: `id`, `airlineId`, `sourceId`, `destinationId`, `flightNumber`, `departureTime`, `arrivalTime`, `capacity`, `availableSeats`, `price`, optional `description`. Stop count, fare class and amenities are **not** in this contract.
 - `SearchFlightDto` does **not** accept passenger count; availability filtering must be added explicitly on the AI side.
 
-Current monetary units are **IRR** and UI Persian dates are converted to Gregorian API dates. Departure timestamps follow an intended Tehran-local to UTC flow; verify boundary/offset handling rather than trusting LLM output. Role IDs: admin `1`, airline `2`, customer `3`. Flight controller endpoints currently do not demonstrate role-enforcing authorization attributes.
+Current monetary units are **IRR** and UI Persian dates are converted to Gregorian API dates. Departure timestamps follow an intended Tehran-local to UTC flow; verify boundary/offset handling rather than trusting LLM output. Role IDs: admin `1`, airline `2`, customer `3`. City and airport creation require an admin. Flight creation, `GET /api/Flights/airline` and flight passenger lists require an airline. The API derives ownership from the signed token and checks the owner before serving passengers. Booking requests require a signed-in user.
 
 ## Proposed AI public route — NOT IMPLEMENTED
 

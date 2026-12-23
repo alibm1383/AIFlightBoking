@@ -27,3 +27,5 @@ The interface uses Persian text, RTL layout, shared blue design tokens, IRANSans
 ## Verification
 
 `npm run build` checks TypeScript and builds the application. `npm run test:e2e` verifies UI behavior with controlled fixtures. `npm run test:integration` runs actual identity and flight implementations with isolated PostgreSQL and a separate frontend port. Its C# bootstrap disables SMS; production startup and migrations remain outside that suite. See [integration notes](integration.md) for precise limits.
+
+The travel API derives ownership from the bearer token. Local user IDs scope client state only.

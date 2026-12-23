@@ -2,16 +2,13 @@
 import { reactive, computed, onMounted } from 'vue'
 import { travelApi } from '@/services/travel'
 import { useCatalogStore } from '@/stores/catalog'
-import { useAuthStore } from '@/stores/auth'
 import { useTask } from '@/composables/useTask'
-import { jwtPayload } from '@/lib/storage'
 import AppField from '@/components/shared/AppField.vue'
 import AppSelect from '@/components/shared/AppSelect.vue'
 import FeedbackMessage from '@/components/shared/FeedbackMessage.vue'
 import AsyncState from '@/components/shared/AsyncState.vue'
 import { Button } from '@/components/ui/button'
 const catalog = useCatalogStore()
-const auth = useAuthStore()
 const task = useTask()
 const loadTask = useTask()
 const form = reactive({ origin: '', destination: '', departure: '', arrival: '', flightNumber: '' })
@@ -35,18 +32,13 @@ async function submit() {
     if (form.origin === form.destination) throw new Error('فرودگاه مبدأ و مقصد باید متفاوت باشند.')
     if (new Date(form.arrival) <= new Date(form.departure))
       throw new Error('زمان فرود باید بعد از زمان پرواز باشد.')
-    const airlineId = Number(jwtPayload(auth.token)?.user_id)
-    if (!Number.isInteger(airlineId) || airlineId <= 0)
-      throw new Error('شناسهٔ شرکت در توکن معتبر نیست. دوباره وارد شوید.')
     await travelApi.createFlight({
       sourceId: Number(form.origin),
       destinationId: Number(form.destination),
       departureTime: new Date(`${form.departure}:00+03:30`).toISOString(),
       arrivalTime: new Date(`${form.arrival}:00+03:30`).toISOString(),
       flightNumber: form.flightNumber.trim(),
-      airlineId,
       capacity: 180,
-      availableSeats: 180,
       price: 5000000,
       description: 'پرواز داخلی',
     })

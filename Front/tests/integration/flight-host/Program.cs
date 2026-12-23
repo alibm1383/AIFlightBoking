@@ -1,6 +1,7 @@
 using Application.Services.Interfaces;
 using Data.Context;
 using Domain.Entities;
+using FlightBooking.API;
 using FlightBooking.API.Controllers;
 using IOC.Dependencies;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +13,16 @@ if (Environment.GetEnvironmentVariable("AIFLIGHT_INTEGRATION") != "1")
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers().AddApplicationPart(typeof(FlightsController).Assembly);
 builder.Services.RegisterServices();
+builder.Services.AddFlightAuthentication(builder.Configuration["SECRET_KEY"]);
+builder.Services.AddAuthorization();
 builder.Services.AddScoped<ISmsSender, NoSmsSender>();
 builder.Services.AddDbContext<FlightBookingContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 var app = builder.Build();
 app.UseStaticFiles();
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok());
 

@@ -27,3 +27,5 @@ Use the existing blue design tokens, IRANSans fonts, shared form controls, and R
 ## Quality criteria
 
 Run the production build and relevant browser checks after source changes. Verify API integration through real HTTP and isolated persistence. Preserve useful validation, error messages, keyboard interactions, loading states, and mobile layout behavior.
+
+**API-002** — Retrieve history via `GET /api/Bookings`. Omit user and airline IDs from create requests and let the API initialize seat availability.

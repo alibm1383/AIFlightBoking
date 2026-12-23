@@ -20,6 +20,8 @@
 - [x] **API-001:** Adapt flight pagination, remove the nonexistent public airline catalog request, proxy images, and verify real persistence. Recorded on December 20, 2026: 4 real-service scenarios, 34 identity tests, and 8 browser regression tests passed; the frontend build passed.
 - [x] **DOC-001:** Provide an English project setup guide and frontend guide, align application naming and assets, include actual-code screenshots, and verify links, assets, build, and browser regressions.
 
+- [x] **API-002:** Align reservation history and creation requests with the authenticated flight API.
+
 Proposal planning is preserved in [proposal-tasks.md](proposal-tasks.md). Proposed work is not implicitly part of the implemented application.
 
 Documentation verification: relative links/images resolve, renamed application assets load on the manual preview, the production build passes, and all 8 browser regression tests pass. The full formatting check still reports the pre-existing formatting issue in `TravelTerms.vue`; that unrelated component was preserved.

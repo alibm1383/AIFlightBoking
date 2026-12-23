@@ -10,7 +10,7 @@ The root README records, as of 2026-12-20, **4 real-service browser scenarios, 3
 
 | Area | Verified source observation | Target verification |
 |---|---|---|
-| Flight/booking security | Existing ASP.NET `FlightsController` and `BookingsController` lack `[Authorize]`; `Program.cs` has `UseAuthorization` but not configured authentication. | Add/test identity validation, ownership and role checks. |
+| Flight/booking security | Protected actions validate bearer tokens and enforce role and owner checks. | Verify denials using separate accounts and blocked users. |
 | Availability filter | `FlightRepository.SearchAsync` filters route/date/price/airline, not available seat count. | AI search excludes flights without enough seats for requested travelers. |
 | Pagination | Server returns `PageSize <= 100`; frontend combines pages for conventional search. | Rank across the intended eligible candidate set and document any cap. |
 | Booking concurrency | `BookingService` checks then decrements seats, has `TODO unit of work`. | Stress-test concurrent reservations to rule out overselling; atomically revalidate current pricing/availability. |

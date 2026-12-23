@@ -42,10 +42,10 @@ public class FlightServiceTests
         var repo = new Mock<IFlightRepository>();
         var service = new FlightService(repo.Object, TestMapper.Instance);
 
-        await service.AddFlightAsync(new CreateFlightDto { FlightNumber = "IR210", Capacity = 120 });
+        await service.AddFlightAsync(new CreateFlightDto { FlightNumber = "IR210", Capacity = 120 }, 9);
 
         repo.Verify(r => r.AddFlightAsync(It.Is<Flight>(f =>
-            f.FlightNumber == "IR210" && f.Capacity == 120 && f.AvailableSeats == 120)), Times.Once);
+            f.AirlineId == 9 && f.FlightNumber == "IR210" && f.Capacity == 120 && f.AvailableSeats == 120)), Times.Once);
         repo.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 }

@@ -89,8 +89,8 @@ test('guest login continues booking, validates national code and posts the booki
   await expect(page).toHaveURL(/\/booking\/success$/)
   const posted = requests.filter((r) => r.method === 'POST' && r.path === '/api/Bookings')
   expect(posted).toHaveLength(1)
+  expect(JSON.parse(posted[0]!.body!)).not.toHaveProperty('userId')
   expect(JSON.parse(posted[0]!.body!)).toMatchObject({
-    userId: 3,
     flightId: 11,
     passengers: [{ firstName: 'علی', lastName: 'رضایی', nationalCode, gender: 0 }],
   })
@@ -206,14 +206,15 @@ test('airline registration, flight defaults and passenger endpoint', async ({ pa
   await page.getByLabel('شماره پرواز', { exact: false }).fill('IR-100')
   await page.getByRole('button', { name: 'ثبت پرواز', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('با موفقیت')
-  expect(
-    JSON.parse(requests.find((r) => r.method === 'POST' && r.path === '/api/Flights')!.body!),
-  ).toMatchObject({
+  const flightBody = JSON.parse(
+    requests.find((r) => r.method === 'POST' && r.path === '/api/Flights')!.body!,
+  )
+  expect(flightBody).not.toHaveProperty('airlineId')
+  expect(flightBody).not.toHaveProperty('availableSeats')
+  expect(flightBody).toMatchObject({
     sourceId: 1,
     destinationId: 2,
-    airlineId: 2,
     capacity: 180,
-    availableSeats: 180,
     price: 5000000,
     departureTime: '2027-01-15T05:30:00.000Z',
   })

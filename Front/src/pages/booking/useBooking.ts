@@ -68,7 +68,6 @@ export function useBooking() {
         gender: Number(p.gender),
       }))
       const result = await travelApi.createBooking({
-        userId: auth.userId,
         flightId: flight.value.id,
         passengers: cleaned,
       })

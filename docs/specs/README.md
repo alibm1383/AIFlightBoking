@@ -29,6 +29,6 @@
 
 ## Key technical caution
 
-Existing flight controllers and `Program.cs` do not establish end-to-end authorization for all flight/booking routes. `FlightsController` and `BookingsController` have no `[Authorize]` annotations and `Program.cs` calls `UseAuthorization()` without a corresponding authentication setup. Treat server-side identity/ownership enforcement and atomic booking as work to verify/fix, not accomplished properties.
+Flight API authentication and ownership checks are implemented. Verify cross-account denials with real test identities. Atomic seat allocation is still outstanding.
 
 Current records use **IRR (rials)**, while the Persian UI may mention tomans; conversion must be explicit. Dates presented in the Persian calendar are converted for the API, and local-time/UTC handling requires verified consistency. These are integration constraints, not LLM decisions.

@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+/backend/flight-service/FlightBooking.API/appsettings*.json
+/backend/flight-service/FlightBooking.API/Logs/
 
 # Dependencies and build outputs
 node_modules/
